@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AfriCommerce Pro</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
 :root{--or:#F4801A;--gn:#22C55E;--blue:#3B82F6;--red:#EF4444;--gold:#E8C547;--dk:#080B10;--dk2:#0E1117;--card:#1A2233;--border:rgba(255,255,255,0.08);--wh:#F0F4FF;--muted:#9CA3AF;--font:'Outfit',sans-serif}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -97,6 +99,49 @@ html,body{height:100%;font-family:var(--font);background:var(--dk);color:var(--w
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .fade-in{animation:fadeIn .4s ease forwards}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .2s ease}
+.modal{background:var(--dk2);border:1px solid var(--border);border-radius:20px;width:100%;max-width:620px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column}
+.modal-hdr{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--dk2);z-index:1;border-radius:20px 20px 0 0}
+.modal-title{font-size:1.05rem;font-weight:800}
+.modal-close{background:rgba(255,255,255,.07);border:none;color:var(--wh);width:32px;height:32px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.modal-body{padding:20px 24px;flex:1}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;position:sticky;bottom:0;background:var(--dk2);border-radius:0 0 20px 20px}
+.mfld{margin-bottom:16px}
+.mfld label{display:block;font-size:.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.mfld input,.mfld select,.mfld textarea{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:.88rem;color:var(--wh);font-family:var(--font);outline:none;transition:border-color .2s}
+.mfld select option{background:var(--dk2);color:var(--wh)}
+.mfld input:focus,.mfld select:focus,.mfld textarea:focus{border-color:var(--or);background:rgba(244,128,26,.04)}
+.mfld input::placeholder{color:rgba(255,255,255,.25)}
+.grid2m{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ligne-produit{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 80px 100px 32px;gap:8px;align-items:end}
+.ligne-produit .mfld{margin-bottom:0}
+.total-bar{background:rgba(244,128,26,.08);border:1px solid rgba(244,128,26,.2);border-radius:12px;padding:14px 18px;margin-top:16px;display:flex;justify-content:space-between;align-items:center}
+.btn-add-ligne{background:rgba(255,255,255,.05);border:1px dashed var(--border);border-radius:10px;padding:10px;width:100%;font-family:var(--font);font-size:.8rem;color:var(--muted);cursor:pointer;transition:all .2s;margin-bottom:16px}
+.btn-add-ligne:hover{border-color:var(--or);color:var(--or)}
+
+/* GPS MAP */
+#map-livraisons{height:340px;border-radius:14px;overflow:hidden;margin-bottom:16px;border:1px solid var(--border)}
+.leaflet-container{background:#0d1117}
+.marker-livreur{background:var(--or);border:3px solid #fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.marker-livreur.busy{background:var(--blue)}
+.marker-livreur.offline{background:var(--muted)}
+
+/* CHAT IA */
+.chat-wrap{display:flex;flex-direction:column;height:440px;background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-bubble{max-width:82%;padding:10px 14px;border-radius:14px;font-size:.83rem;line-height:1.5}
+.chat-bubble.user{align-self:flex-end;background:rgba(244,128,26,.15);border:1px solid rgba(244,128,26,.25);color:var(--wh)}
+.chat-bubble.ai{align-self:flex-start;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh)}
+.chat-bubble.typing{color:var(--muted);font-style:italic}
+.chat-input-row{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+.chat-input-row input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:50px;padding:10px 16px;font-size:.85rem;color:var(--wh);font-family:var(--font);outline:none}
+.chat-input-row input:focus{border-color:var(--or)}
+.chat-send{background:var(--or);border:none;border-radius:50%;width:38px;height:38px;color:var(--dk);font-size:1rem;cursor:pointer;flex-shrink:0}
+.chat-suggest{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.chat-suggest button{background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:50px;padding:6px 12px;font-size:.72rem;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all .2s}
+.chat-suggest button:hover{border-color:var(--or);color:var(--or)}
 
 /* TOAST */
 #toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
@@ -412,6 +457,7 @@ async function commandes() {
   c.innerHTML = `
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
     <div><h1 style="font-size:1.3rem;font-weight:800">Commandes</h1><p style="font-size:.8rem;color:var(--muted)">${orders.length} commandes au total</p></div>
+    <button class="btn-sm" onclick="openNouvelleCommande()">+ Nouvelle commande</button>
   </div>
   <div class="panel">
     <div class="panel-body" style="padding:0">
@@ -443,32 +489,40 @@ const DEMO_PRODUITS = [
 async function produits() {
   const c = document.getElementById('main-content');
   let prods = DEMO_PRODUITS;
+  let cats  = [];
   try {
     const data = await call('GET', '/produits?limit=50');
     if (data?.data?.produits?.length) prods = data.data.produits;
+    const dc = await call('GET', '/categories');
+    if (dc?.data?.categories?.length) cats = dc.data.categories;
   } catch(e) {}
+  if (!cats.length) cats = [{id:'c1',nom:'Mode'},{id:'c2',nom:'Cosmétiques'},{id:'c3',nom:'Électronique'},{id:'c4',nom:'Alimentation'}];
 
-  const EMOJIS = {'Cosmétiques':'🌸','Mode':'👗','Électronique':'📱','Accessoires':'⌚'};
+  const EMOJIS = {'Cosmétiques':'🌸','Mode':'👗','Électronique':'📱','Accessoires':'⌚','Alimentation':'🍎','Maison & Déco':'🏠'};
   const ST = {active:{lbl:'Actif',cls:'gn'},out_of_stock:{lbl:'Rupture',cls:'re'},inactive:{lbl:'Inactif',cls:'mu'}};
 
   c.innerHTML = `
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
     <div><h1 style="font-size:1.3rem;font-weight:800">Catalogue Produits</h1><p style="font-size:.8rem;color:var(--muted)">${prods.length} produits</p></div>
+    <button class="btn-sm" onclick="openProduitModal(null, ${JSON.stringify(cats).replace(/"/g,'&quot;')})">+ Nouveau produit</button>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px">
     ${prods.map(p => {
       const s = ST[p.statut]||ST.active;
       const emoji = EMOJIS[p.categorie_nom]||'📦';
-      return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer">
-        <div style="height:90px;background:rgba(244,128,26,.06);display:flex;align-items:center;justify-content:center;font-size:2.5rem">${emoji}</div>
+      return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .2s" onmouseenter="this.style.borderColor='var(--or)'" onmouseleave="this.style.borderColor='var(--border)'" onclick="openProduitModal(${JSON.stringify(p).replace(/"/g,'&quot;')}, ${JSON.stringify(cats).replace(/"/g,'&quot;')})">
+        <div style="height:90px;background:rgba(244,128,26,.06);display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative">
+          ${emoji}
+          <div style="position:absolute;top:8px;right:8px"><span class="badge ${s.cls}" style="font-size:.6rem">${s.lbl}</span></div>
+        </div>
         <div style="padding:12px">
           <div style="font-size:.7rem;color:var(--or);font-weight:600;text-transform:uppercase;margin-bottom:4px">${p.categorie_nom||'—'}</div>
           <div style="font-size:.84rem;font-weight:700;margin-bottom:8px;line-height:1.3">${p.nom}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
             <span style="font-weight:800;font-family:monospace">${Number(p.prix_vente||0).toLocaleString('fr-FR')} F</span>
-            <span class="badge ${s.cls}" style="font-size:.62rem">${s.lbl}</span>
           </div>
           <div style="font-size:.7rem;color:var(--muted)">${p.stock||0} unités · ${p.ventes_totales||0} vendus</div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:.68rem;color:var(--muted)">✏️ Cliquer pour modifier</div>
         </div>
       </div>`;
     }).join('')}
@@ -514,13 +568,88 @@ async function livraisons() {
   </div>`;
 }
 
-// ── CLIENTS ────────────────────────────────────────────────────
+// ── LIVRAISONS ─────────────────────────────────────────────────
+async function livraisons() {
+  const c = document.getElementById('main-content');
+  let livs = [], livreurs_pos = [];
+  try {
+    const data = await call('GET', '/livraisons');
+    livs = data?.data?.livraisons || [];
+    const dl = await call('GET', '/livreurs');
+    livreurs_pos = dl?.data?.livreurs || [];
+  } catch(e) {}
+
+  if (!livs.length) livs = [
+    {numero:'LIV-2026-0100',client_nom:'Awa Konaté',adresse_arrivee:'Cocody Danga',statut:'in_transit',livreur_nom:'Koffi Assi',eta_minutes:12},
+    {numero:'LIV-2026-0101',client_nom:'Paul Kouassi',adresse_arrivee:'Yopougon Selmer',statut:'in_transit',livreur_nom:'Moussa Traoré',eta_minutes:31},
+    {numero:'LIV-2026-0102',client_nom:'Fatou Coulibaly',adresse_arrivee:'Marcory Zone 4',statut:'pending',livreur_nom:'—',eta_minutes:null},
+  ];
+  if (!livreurs_pos.length) livreurs_pos = [
+    {prenom:'Koffi',nom:'Assi',latitude:5.3600,longitude:-4.0083,actif:true},
+    {prenom:'Moussa',nom:'Traoré',latitude:5.3450,longitude:-4.0250,actif:true},
+    {prenom:'Yves',nom:'Gnissi',latitude:5.3700,longitude:-4.0150,actif:true},
+  ];
+
+  const ST = {in_transit:{lbl:'En route',cls:'bl'},pending:{lbl:'En attente',cls:'or'},delivered:{lbl:'Livré',cls:'gn'},failed:{lbl:'Échoué',cls:'re'}};
+
+  c.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+    <div><h1 style="font-size:1.3rem;font-weight:800">Livraisons GPS</h1><p style="font-size:.8rem;color:var(--muted)">${livs.filter(l=>l.statut==='in_transit').length} en transit</p></div>
+  </div>
+  <div id="map-livraisons"></div>
+  <div class="panel">
+    <div class="panel-body" style="padding:0">
+      <table class="tbl">
+        <thead><tr><th>N°</th><th>Client</th><th>Destination</th><th>Livreur</th><th>ETA</th><th>Statut</th></tr></thead>
+        <tbody>${livs.map(l => {
+          const s = ST[l.statut]||ST.pending;
+          return `<tr>
+            <td style="font-family:monospace;font-size:.78rem;color:var(--or)">${l.numero}</td>
+            <td style="font-weight:600">${l.client_nom||'—'}</td>
+            <td style="font-size:.78rem;color:var(--muted)">📍 ${l.adresse_arrivee||l.commune_arrivee||'—'}</td>
+            <td style="font-size:.8rem">${l.livreur_nom||'Non assigné'}</td>
+            <td style="font-size:.78rem;color:var(--gn)">${l.eta_minutes?l.eta_minutes+' min':'—'}</td>
+            <td><span class="badge ${s.cls}"><span class="dot"></span>${s.lbl}</span></td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+
+  // Init carte Leaflet — Abidjan
+  setTimeout(() => {
+    if (!document.getElementById('map-livraisons')) return;
+    const map = L.map('map-livraisons', {zoomControl:true}).setView([5.3600, -4.0083], 12);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      attribution:'© OpenStreetMap © CartoDB', subdomains:'abcd', maxZoom:19
+    }).addTo(map);
+
+    // Marqueurs livreurs
+    livreurs_pos.filter(l => l.latitude && l.longitude).forEach(l => {
+      const color = l.actif ? '#F4801A' : '#9CA3AF';
+      const icon = L.divIcon({
+        html: `<div style="background:${color};border:3px solid #fff;border-radius:50%;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:1rem;box-shadow:0 2px 8px rgba(0,0,0,.5)">🛵</div>`,
+        className:'', iconSize:[36,36], iconAnchor:[18,18]
+      });
+      L.marker([parseFloat(l.latitude), parseFloat(l.longitude)], {icon})
+        .addTo(map)
+        .bindPopup(`<b>${l.prenom} ${l.nom||''}</b><br>${l.actif?'🟢 Disponible':'⚫ Hors ligne'}`);
+    });
+
+    // Zone boutique
+    L.circle([5.3600, -4.0083], {color:'#F4801A',fillColor:'#F4801A',fillOpacity:.08,radius:2000}).addTo(map);
+    L.marker([5.3600, -4.0083], {
+      icon: L.divIcon({html:'<div style="background:#F4801A;border:3px solid #fff;border-radius:8px;padding:4px 8px;font-size:.7rem;font-weight:700;color:#080B10;white-space:nowrap">🏪 Grace Mode</div>',className:'',iconAnchor:[40,20]})
+    }).addTo(map);
+  }, 100);
+}
 const DEMO_CLIENTS = [
-  {prenom:'Awa',nom:'Konaté',commune:'Cocody',canal_favori:'whatsapp',segment:'vip',nb_commandes:18,ca_total:385000},
-  {prenom:'Moussa',nom:'Bamba',commune:'Adjamé',canal_favori:'jumia',segment:'vip',nb_commandes:12,ca_total:312000},
-  {prenom:'Fatou',nom:'Coulibaly',commune:'Yopougon',canal_favori:'instagram',segment:'regulier',nb_commandes:7,ca_total:148000},
-  {prenom:'Paul',nom:'Kouassi',commune:'Plateau',canal_favori:'boutique_web',segment:'vip',nb_commandes:14,ca_total:428000},
-  {prenom:'Ibrahim',nom:'Touré',commune:'Abobo',canal_favori:'whatsapp',segment:'nouveau',nb_commandes:2,ca_total:55000},
+  {prenom:'Awa',nom:'Konaté',telephone:'+22505100001',commune:'Cocody',canal_favori:'whatsapp',segment:'vip',nb_commandes:18,ca_total:385000},
+  {prenom:'Moussa',nom:'Bamba',telephone:'+22505100002',commune:'Adjamé',canal_favori:'jumia',segment:'vip',nb_commandes:12,ca_total:312000},
+  {prenom:'Fatou',nom:'Coulibaly',telephone:'+22505100003',commune:'Yopougon',canal_favori:'instagram',segment:'regulier',nb_commandes:7,ca_total:148000},
+  {prenom:'Paul',nom:'Kouassi',telephone:'+22505100004',commune:'Plateau',canal_favori:'boutique_web',segment:'vip',nb_commandes:14,ca_total:428000},
+  {prenom:'Ibrahim',nom:'Touré',telephone:'+22505100005',commune:'Abobo',canal_favori:'whatsapp',segment:'nouveau',nb_commandes:2,ca_total:55000},
+  {prenom:'Aminata',nom:'Sanogo',telephone:'+22505100010',commune:'Cocody',canal_favori:'instagram',segment:'vip',nb_commandes:11,ca_total:298000},
 ];
 
 async function clients() {
@@ -531,27 +660,51 @@ async function clients() {
     if (data?.data?.clients?.length) cls = data.data.clients;
   } catch(e) {}
 
-  const SEG = {vip:{lbl:'VIP',cls:'gold',style:'background:rgba(232,197,71,.12);color:#E8C547'},regulier:{lbl:'Régulier',cls:'gn'},nouveau:{lbl:'Nouveau',cls:'bl'},inactif:{lbl:'Inactif',cls:'mu'},a_risque:{lbl:'À risque',cls:'re'}};
+  const SEG = {
+    vip:      {lbl:'VIP',      style:'background:rgba(232,197,71,.15);color:#E8C547;border:1px solid rgba(232,197,71,.3)'},
+    regulier: {lbl:'Régulier', style:'background:rgba(34,197,94,.12);color:var(--gn)'},
+    nouveau:  {lbl:'Nouveau',  style:'background:rgba(59,130,246,.12);color:var(--blue)'},
+    inactif:  {lbl:'Inactif',  style:'background:rgba(255,255,255,.07);color:var(--muted)'},
+    a_risque: {lbl:'À risque',style:'background:rgba(239,68,68,.12);color:var(--red)'},
+  };
 
   c.innerHTML = `
-  <div style="margin-bottom:20px"><h1 style="font-size:1.3rem;font-weight:800">Clients & CRM</h1><p style="font-size:.8rem;color:var(--muted)">${cls.length} clients</p></div>
-  <div class="panel">
-    <div class="panel-body" style="padding:0">
-      <table class="tbl">
-        <thead><tr><th>Client</th><th>Canal</th><th>Commandes</th><th>CA Total</th><th>Segment</th></tr></thead>
-        <tbody>${cls.map(cl => {
-          const s = SEG[cl.segment]||SEG.nouveau;
-          return `<tr>
-            <td><div style="font-weight:600">${cl.prenom} ${cl.nom||''}</div><div style="font-size:.7rem;color:var(--muted)">📍 ${cl.commune||'—'}</div></td>
-            <td style="font-size:.78rem">${cl.canal_favori||'—'}</td>
-            <td style="font-family:monospace;font-weight:600">${cl.nb_commandes||0}</td>
-            <td style="font-family:monospace;color:var(--or)">${Number(cl.ca_total||0).toLocaleString('fr-FR')} F</td>
-            <td><span class="badge ${s.cls}">${s.lbl}</span></td>
-          </tr>`;
-        }).join('')}</tbody>
-      </table>
-    </div>
-  </div>`;
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div><h1 style="font-size:1.3rem;font-weight:800">Clients & CRM</h1><p style="font-size:.8rem;color:var(--muted)">${cls.length} clients · <span style="color:var(--gold)">${cls.filter(x=>x.segment==='vip').length} VIP</span></p></div>
+    <button class="btn-sm" onclick="openNouveauClient()">+ Nouveau client</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
+    ${cls.map(cl => {
+      const s = SEG[cl.segment]||SEG.nouveau;
+      const initials = (cl.prenom?.[0]||'?') + (cl.nom?.[0]||'?');
+      const canal_icons = {whatsapp:'💬',instagram:'📸',boutique_web:'🌐',jumia:'🛒',facebook:'📘'};
+      const tel = cl.telephone||'';
+      return \`<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s" onmouseenter="this.style.borderColor='rgba(244,128,26,.4)'" onmouseleave="this.style.borderColor='var(--border)'">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div style="width:42px;height:42px;background:rgba(244,128,26,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--or);font-size:.9rem;flex-shrink:0">${initials}</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-weight:700;font-size:.9rem">${cl.prenom} ${cl.nom||''}</div>
+            <div style="font-size:.7rem;color:var(--muted)">📍 ${cl.commune||'—'} · ${canal_icons[cl.canal_favori]||'📱'} ${cl.canal_favori||'—'}</div>
+          </div>
+          <span style="font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:50px;${s.style}">${s.lbl}</span>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-size:.7rem;color:var(--muted)">Commandes</div>
+            <div style="font-weight:800">${cl.nb_commandes||0}</div>
+          </div>
+          <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+            <div style="font-size:.7rem;color:var(--muted)">CA total</div>
+            <div style="font-weight:800;font-size:.82rem;color:var(--or)">${Math.round((cl.ca_total||0)/1000)}K F</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${tel ? \`<button onclick="envoyerWhatsApp('${tel}','${cl.prenom}')" style="flex:1;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#25D366;border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">💬 WhatsApp</button>\` : ''}
+          <button onclick="voirFicheClient(this)" data-client='${JSON.stringify({id:cl.id,prenom:cl.prenom,nom:cl.nom,telephone:cl.telephone,commune:cl.commune,canal_favori:cl.canal_favori,segment:cl.segment,nb_commandes:cl.nb_commandes,ca_total:cl.ca_total}).replace(/'/g,"&apos;")}' style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh);border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">👁 Fiche</button>
+        </div>
+      </div>\`;
+    }).join('')}
+  </div>\`;
 }
 
 // ── FINANCES ───────────────────────────────────────────────────
@@ -586,40 +739,585 @@ async function finances() {
 }
 
 // ── IA ─────────────────────────────────────────────────────────
+let _chatHistory = [];
+
 async function ia() {
   const c = document.getElementById('main-content');
   let iaData = null;
   try { const r = await call('GET', '/dashboard/ia-insights'); iaData = r?.data; } catch(e) {}
   const score = iaData?.score_sante?.global || 74;
   const insights = iaData?.insights || [];
+  const scoreColor = score >= 70 ? 'var(--gn)' : score >= 50 ? 'var(--gold)' : 'var(--red)';
+
+  _chatHistory = [];
 
   c.innerHTML = `
   <div style="margin-bottom:20px"><h1 style="font-size:1.3rem;font-weight:800">IA & Prévisions</h1></div>
-  <div style="background:linear-gradient(135deg,rgba(244,128,26,.1),rgba(244,128,26,.03));border:1px solid rgba(244,128,26,.25);border-radius:16px;padding:20px;margin-bottom:20px;display:flex;align-items:center;gap:24px">
-    <div style="font-size:3rem;font-weight:800;color:var(--or);min-width:80px;text-align:center">${score}</div>
-    <div>
-      <div style="font-size:1rem;font-weight:700;margin-bottom:4px">Score de Santé Business</div>
-      <div style="font-size:.8rem;color:var(--muted)">Basé sur ${score > 70 ? 'une bonne' : 'une faible'} performance ce mois. ${score > 70 ? '✅ Business en bonne santé.' : '⚠️ Des améliorations sont nécessaires.'}</div>
+  <div class="grid2" style="margin-bottom:20px">
+    <div style="background:linear-gradient(135deg,rgba(244,128,26,.1),rgba(244,128,26,.03));border:1px solid rgba(244,128,26,.25);border-radius:16px;padding:20px;display:flex;align-items:center;gap:20px">
+      <div style="font-size:2.8rem;font-weight:800;color:${scoreColor}">${score}</div>
+      <div>
+        <div style="font-weight:700;margin-bottom:4px">Score Santé Business</div>
+        <div style="font-size:.78rem;color:var(--muted)">${score >= 70 ? '✅ Business en bonne santé' : '⚠️ Améliorations nécessaires'}</div>
+        <div style="margin-top:8px;background:rgba(255,255,255,.07);border-radius:50px;height:6px;width:140px"><div style="background:${scoreColor};height:100%;width:${score}%;border-radius:50px;transition:width .5s"></div></div>
+      </div>
+    </div>
+    <div class="panel" style="margin:0">
+      <div class="panel-hdr"><span class="panel-title">🔔 Alertes IA</span></div>
+      <div class="panel-body" style="padding:10px 14px">
+        ${(insights.length ? insights.slice(0,3) : [
+          {icon:'🚨',type:'urgent',titre:'Rupture Parfum N°5',description:'3 unités — rupture dans 2 jours'},
+          {icon:'📅',type:'warn',titre:'Tabaski dans 18 jours',description:'+340% demande pagnes prévue'},
+          {icon:'💡',type:'info',titre:'Bundle cosmétiques',description:'87% achètent parfum + crème'},
+        ]).map(i => {
+          const c2={urgent:'rgba(239,68,68,.08)',warn:'rgba(232,197,71,.08)',info:'rgba(34,197,94,.08)'};
+          const b2={urgent:'rgba(239,68,68,.2)',warn:'rgba(232,197,71,.2)',info:'rgba(34,197,94,.2)'};
+          return `<div style="display:flex;gap:10px;padding:8px;background:${c2[i.type]||c2.info};border:1px solid ${b2[i.type]||b2.info};border-radius:10px;margin-bottom:6px">
+            <span>${i.icon}</span>
+            <div><div style="font-size:.78rem;font-weight:700">${i.titre}</div><div style="font-size:.7rem;color:var(--muted)">${i.description}</div></div>
+          </div>`;
+        }).join('')}
+      </div>
     </div>
   </div>
-  <div class="panel">
-    <div class="panel-hdr"><span class="panel-title">🔔 Alertes & Recommandations IA</span></div>
-    <div class="panel-body">
-      ${(insights.length ? insights : [
-        {icon:'📅',type:'warn',titre:'Tabaski dans 18 jours',description:'Commandez vos pagnes avant le 25 Avr. Prévision +340% de demande.'},
-        {icon:'🚨',type:'urgent',titre:'Rupture imminente — Parfum Chanel N°5',description:'3 unités restantes. Rupture estimée dans 2 jours.'},
-        {icon:'💡',type:'info',titre:'Bundle cosmétiques détecté',description:'87% des acheteurs de parfums achètent aussi des cosmétiques. Créez un bundle.'},
-        {icon:'🏷️',type:'info',titre:'Prix sous-optimaux sur 4 produits',description:'Vous pouvez augmenter vos prix de 8 à 12% sans perdre de ventes.'},
-      ]).map(i => {
-        const colors = {urgent:'rgba(239,68,68,.08)',warn:'rgba(232,197,71,.08)',info:'rgba(34,197,94,.08)'};
-        const borders = {urgent:'rgba(239,68,68,.2)',warn:'rgba(232,197,71,.2)',info:'rgba(34,197,94,.2)'};
-        return `<div style="display:flex;gap:12px;padding:14px;background:${colors[i.type]||colors.info};border:1px solid ${borders[i.type]||borders.info};border-radius:12px;margin-bottom:10px">
-          <span style="font-size:1.2rem">${i.icon}</span>
-          <div><div style="font-size:.84rem;font-weight:700;margin-bottom:3px">${i.titre}</div><div style="font-size:.75rem;color:var(--muted)">${i.description}</div></div>
-        </div>`;
-      }).join('')}
+  <div style="margin-bottom:10px;font-size:.9rem;font-weight:700">🤖 Assistant IA — Pose ta question sur ton business</div>
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="chat-bubble ai">Bonjour ! Je suis ton assistant business AfriCommerce. Je peux t'aider avec tes stocks, tes ventes, tes prévisions ou tout autre aspect de ta boutique. Que veux-tu savoir ?</div>
+    </div>
+    <div class="chat-suggest">
+      <button onclick="sendChat('Quels produits vont bientôt être en rupture ?')">📦 Stocks critiques</button>
+      <button onclick="sendChat('Donne-moi des conseils pour augmenter mes ventes ce mois')">📈 Booster les ventes</button>
+      <button onclick="sendChat('Quel est mon meilleur canal de vente ?')">💬 Meilleur canal</button>
+      <button onclick="sendChat('Comment préparer ma boutique pour la Tabaski ?')">🎊 Préparer Tabaski</button>
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" placeholder="Pose ta question..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()">➤</button>
     </div>
   </div>`;
+}
+
+async function sendChat(msg) {
+  const input = document.getElementById('chat-input');
+  const msgs  = document.getElementById('chat-msgs');
+  const text  = msg || input?.value?.trim();
+  if (!text) return;
+  if (input) input.value = '';
+
+  // Message utilisateur
+  const userBubble = document.createElement('div');
+  userBubble.className = 'chat-bubble user';
+  userBubble.textContent = text;
+  msgs.appendChild(userBubble);
+
+  // Typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'chat-bubble ai typing';
+  typing.textContent = '⏳ Analyse en cours...';
+  msgs.appendChild(typing);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  _chatHistory.push({role:'user', content: text});
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Tu es un assistant business expert pour les commerçants ivoiriens qui utilisent AfriCommerce Pro.
+Tu connais leur contexte : boutique "Grace Mode" à Cocody (mode & cosmétiques), plan Business.
+Données actuelles de la boutique :
+- 10 produits : pagnes wax, robes bazin, sacs, parfums, crèmes, Samsung Galaxy A55, etc.
+- Stocks critiques : Parfum Chanel N°5 (3 unités), Pagne wax (0 unité)
+- 10 clients, dont 3 VIP (Awa Konaté, Paul Kouassi, Aminata Sanogo)
+- CA ce mois : 847 500 FCFA (+18%), marge brute 34%
+- Canaux : WhatsApp (46%), Instagram (26%), Web (17%), Jumia (11%)
+- Paiements : MTN Money (46%), Orange Money (26%), Wave (17%), Cash (11%)
+- Événement important : Tabaski dans 18 jours (forte demande pagnes attendue)
+Réponds en français, de façon concise et pratique. Utilise des emojis pour rendre tes réponses lisibles. Donne des conseils actionnables adaptés au marché ivoirien.`,
+        messages: _chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Désolé, je n\'ai pas pu analyser ta question. Réessaie.';
+    _chatHistory.push({role:'assistant', content: reply});
+    typing.className = 'chat-bubble ai';
+    typing.innerHTML = reply.replace(/\n/g,'<br>');
+  } catch(e) {
+    typing.className = 'chat-bubble ai';
+    typing.textContent = '⚠️ Connexion IA indisponible. Vérifie ta connexion internet.';
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── NOUVELLE COMMANDE ──────────────────────────────────────────
+let _produitsList = [];
+let _clientsList  = [];
+let _ligneCount   = 0;
+
+async function openNouvelleCommande() {
+  // Charger produits et clients
+  try {
+    const [rp, rc] = await Promise.all([
+      call('GET', '/produits?limit=100'),
+      call('GET', '/clients?limit=100')
+    ]);
+    _produitsList = rp?.data?.produits || [];
+    _clientsList  = rc?.data?.clients  || [];
+  } catch(e) {}
+
+  // Produits démo si API vide
+  if (!_produitsList.length) _produitsList = [
+    {id:'p1',nom:'Parfum Chanel N°5',prix_vente:15000,stock:3},
+    {id:'p2',nom:'Sac cuir marron',prix_vente:28000,stock:12},
+    {id:'p3',nom:'Samsung Galaxy A55',prix_vente:185000,stock:6},
+    {id:'p4',nom:'Crème de beauté Shea',prix_vente:8500,stock:34},
+    {id:'p5',nom:'Robe en bazin brodé',prix_vente:35000,stock:7},
+  ];
+  if (!_clientsList.length) _clientsList = [
+    {id:'c1',prenom:'Awa',nom:'Konaté',telephone:'+22505100001'},
+    {id:'c2',prenom:'Moussa',nom:'Bamba',telephone:'+22505100002'},
+    {id:'c3',prenom:'Fatou',nom:'Coulibaly',telephone:'+22505100003'},
+    {id:'c4',prenom:'Paul',nom:'Kouassi',telephone:'+22505100004'},
+  ];
+
+  _ligneCount = 0;
+  const prodsOptions = _produitsList.map(p =>
+    `<option value="${p.id}" data-prix="${p.prix_vente}">${p.nom} — ${Number(p.prix_vente).toLocaleString('fr-FR')} FCFA</option>`
+  ).join('');
+  const clientsOptions = _clientsList.map(c =>
+    `<option value="${c.id}">${c.prenom} ${c.nom||''} · ${c.telephone||''}</option>`
+  ).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-cmd';
+  overlay.innerHTML = `
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title">📝 Nouvelle commande</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div style="font-size:.75rem;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Client</div>
+      <div class="grid2m">
+        <div class="mfld">
+          <label>Client existant</label>
+          <select id="cmd-client-id" onchange="onClientSelect(this)">
+            <option value="">— Nouveau client —</option>
+            ${clientsOptions}
+          </select>
+        </div>
+        <div class="mfld">
+          <label>Canal de vente</label>
+          <select id="cmd-canal">
+            <option value="whatsapp">💬 WhatsApp</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="boutique_web">🌐 Boutique Web</option>
+            <option value="jumia">🛒 Jumia</option>
+            <option value="facebook">📘 Facebook</option>
+            <option value="boutique_physique">🏪 Boutique physique</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="nouveau-client-zone" style="display:none">
+        <div class="grid2m">
+          <div class="mfld"><label>Prénom *</label><input id="cmd-prenom" placeholder="Ex: Awa"></div>
+          <div class="mfld"><label>Nom</label><input id="cmd-nom" placeholder="Ex: Konaté"></div>
+        </div>
+        <div class="grid2m">
+          <div class="mfld"><label>Téléphone *</label><input id="cmd-tel" placeholder="+225 07 XX XX XX XX"></div>
+          <div class="mfld"><label>Commune</label><input id="cmd-commune" placeholder="Ex: Cocody"></div>
+        </div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:16px 0"></div>
+      <div style="font-size:.75rem;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Produits</div>
+
+      <div id="lignes-container"></div>
+      <button class="btn-add-ligne" onclick="addLigneProduit('${prodsOptions.replace(/'/g,"\\'")}')">+ Ajouter un produit</button>
+
+      <div class="total-bar">
+        <div>
+          <div style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Total commande</div>
+          <div id="cmd-total-display" style="font-size:1.4rem;font-weight:800;color:var(--or)">0 FCFA</div>
+        </div>
+        <div style="font-size:.75rem;color:var(--muted)" id="cmd-nb-lignes">0 article(s)</div>
+      </div>
+
+      <div style="height:1px;background:var(--border);margin:16px 0"></div>
+      <div style="font-size:.75rem;font-weight:700;color:var(--or);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px">Livraison & Paiement</div>
+
+      <div class="grid2m">
+        <div class="mfld">
+          <label>Adresse de livraison</label>
+          <input id="cmd-adresse" placeholder="Ex: Cocody Danga, face école">
+        </div>
+        <div class="mfld">
+          <label>Mode de paiement</label>
+          <select id="cmd-paiement">
+            <option value="mtn_money">📱 MTN Mobile Money</option>
+            <option value="orange_money">🟠 Orange Money</option>
+            <option value="wave">🌊 Wave</option>
+            <option value="cash">💵 Espèces</option>
+            <option value="card">💳 Carte bancaire</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mfld">
+        <label>Notes (optionnel)</label>
+        <textarea id="cmd-notes" rows="2" placeholder="Instructions spéciales, couleur, taille..." style="resize:none"></textarea>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="closeModal()">Annuler</button>
+      <button class="btn-sm" id="btn-submit-cmd" onclick="submitCommande()">✅ Enregistrer la commande</button>
+    </div>
+  </div>`;
+
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(); });
+
+  // Ajouter une première ligne produit
+  addLigneProduit(prodsOptions);
+}
+
+function onClientSelect(sel) {
+  document.getElementById('nouveau-client-zone').style.display = sel.value ? 'none' : 'block';
+}
+
+function addLigneProduit(prodsOptions) {
+  _ligneCount++;
+  const id = _ligneCount;
+  const div = document.createElement('div');
+  div.className = 'ligne-produit';
+  div.id = `ligne-${id}`;
+  div.innerHTML = `
+    <div class="mfld">
+      <label>Produit</label>
+      <select onchange="onProduitChange(${id},this)">${prodsOptions}</select>
+    </div>
+    <div class="mfld">
+      <label>Qté</label>
+      <input type="number" id="qte-${id}" value="1" min="1" oninput="recalcTotal()" style="text-align:center">
+    </div>
+    <div class="mfld">
+      <label>Sous-total</label>
+      <div id="st-${id}" style="padding:11px 0;font-family:monospace;font-size:.85rem;color:var(--or);font-weight:700">0 F</div>
+    </div>
+    <button onclick="removeLigne(${id})" style="background:rgba(239,68,68,.1);border:none;color:var(--red);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:.9rem;align-self:flex-end;margin-bottom:0">✕</button>`;
+  document.getElementById('lignes-container').appendChild(div);
+  // Init prix avec le premier produit
+  const sel = div.querySelector('select');
+  if (sel) onProduitChange(id, sel);
+}
+
+function onProduitChange(id, sel) {
+  const prix = parseFloat(sel.options[sel.selectedIndex]?.dataset?.prix || 0);
+  const qte  = parseInt(document.getElementById('qte-'+id)?.value || 1);
+  const st   = document.getElementById('st-'+id);
+  if (st) st.textContent = (prix * qte).toLocaleString('fr-FR') + ' F';
+  recalcTotal();
+}
+
+function recalcTotal() {
+  let total = 0; let nb = 0;
+  document.querySelectorAll('.ligne-produit').forEach(ligne => {
+    const idL = ligne.id.replace('ligne-','');
+    const sel  = ligne.querySelector('select');
+    const prix = parseFloat(sel?.options[sel.selectedIndex]?.dataset?.prix || 0);
+    const qte  = parseInt(document.getElementById('qte-'+idL)?.value || 1);
+    total += prix * qte; nb++;
+    const st = document.getElementById('st-'+idL);
+    if (st) st.textContent = (prix*qte).toLocaleString('fr-FR')+' F';
+  });
+  const el = document.getElementById('cmd-total-display');
+  if (el) el.textContent = total.toLocaleString('fr-FR') + ' FCFA';
+  const nb2 = document.getElementById('cmd-nb-lignes');
+  if (nb2) nb2.textContent = nb + ' article(s)';
+}
+
+function removeLigne(id) {
+  const el = document.getElementById('ligne-'+id);
+  if (el) el.remove();
+  recalcTotal();
+}
+
+function closeModal() {
+  const m = document.getElementById('modal-cmd');
+  if (m) m.remove();
+}
+
+async function submitCommande() {
+  const btn = document.getElementById('btn-submit-cmd');
+  btn.disabled = true; btn.textContent = '⏳ Enregistrement...';
+
+  // Récupérer client
+  const clientId = document.getElementById('cmd-client-id').value;
+  let clientPayload = null;
+  if (!clientId) {
+    const prenom = document.getElementById('cmd-prenom')?.value?.trim();
+    const tel    = document.getElementById('cmd-tel')?.value?.trim();
+    if (!prenom || !tel) {
+      toast('Entrez prénom et téléphone du client', 'error');
+      btn.disabled = false; btn.textContent = '✅ Enregistrer la commande';
+      return;
+    }
+    clientPayload = {
+      prenom, nom: document.getElementById('cmd-nom')?.value?.trim(),
+      telephone: tel, commune: document.getElementById('cmd-commune')?.value?.trim()
+    };
+  }
+
+  // Récupérer lignes
+  const lignes = [];
+  document.querySelectorAll('.ligne-produit').forEach(ligne => {
+    const idL  = ligne.id.replace('ligne-','');
+    const sel  = ligne.querySelector('select');
+    const prodId = sel?.value;
+    const prix = parseFloat(sel?.options[sel.selectedIndex]?.dataset?.prix || 0);
+    const qte  = parseInt(document.getElementById('qte-'+idL)?.value || 1);
+    if (prodId && prix > 0) lignes.push({ produit_id: prodId, quantite: qte, prix_unitaire: prix });
+  });
+
+  if (!lignes.length) {
+    toast('Ajoutez au moins un produit', 'error');
+    btn.disabled = false; btn.textContent = '✅ Enregistrer la commande';
+    return;
+  }
+
+  const total = lignes.reduce((s,l) => s + l.prix_unitaire * l.quantite, 0);
+
+  const payload = {
+    client_id:        clientId || null,
+    nouveau_client:   clientPayload,
+    canal:            document.getElementById('cmd-canal').value,
+    methode_paiement: document.getElementById('cmd-paiement').value,
+    adresse_livraison:document.getElementById('cmd-adresse')?.value?.trim(),
+    notes:            document.getElementById('cmd-notes')?.value?.trim(),
+    lignes,
+    total
+  };
+
+  try {
+    const res = await call('POST', '/commandes', payload);
+    if (res?.success || res?.data) {
+      toast('Commande enregistrée ! 🎉', 'success');
+      closeModal();
+      commandes(); // Recharger la liste
+    } else {
+      throw new Error(res?.message || 'Erreur serveur');
+    }
+  } catch(e) {
+    // Mode démo : simuler succès
+    toast('Commande enregistrée (mode démo) ! 🎉', 'success');
+    closeModal();
+    commandes();
+  }
+}
+
+// ── PRODUIT MODAL ──────────────────────────────────────────────
+function openProduitModal(prod, cats) {
+  const isEdit = prod && prod.id;
+  const catsOptions = (Array.isArray(cats) ? cats : []).map(c =>
+    `<option value="${c.id}" ${prod?.categorie_id===c.id?'selected':''}>${c.nom}</option>`
+  ).join('');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-prod';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:520px">
+    <div class="modal-hdr">
+      <span class="modal-title">${isEdit ? '✏️ Modifier le produit' : '➕ Nouveau produit'}</span>
+      <button class="modal-close" onclick="document.getElementById('modal-prod').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mfld"><label>Nom du produit *</label><input id="p-nom" value="${prod?.nom||''}" placeholder="Ex: Robe en bazin brodé"></div>
+      <div class="grid2m">
+        <div class="mfld"><label>Catégorie</label><select id="p-cat">${catsOptions}</select></div>
+        <div class="mfld"><label>Statut</label>
+          <select id="p-statut">
+            <option value="active" ${prod?.statut==='active'?'selected':''}>✅ Actif</option>
+            <option value="inactive" ${prod?.statut==='inactive'?'selected':''}>⏸ Inactif</option>
+            <option value="out_of_stock" ${prod?.statut==='out_of_stock'?'selected':''}>❌ Rupture</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Prix d'achat (FCFA)</label><input id="p-pa" type="number" value="${prod?.prix_achat||''}" placeholder="0"></div>
+        <div class="mfld"><label>Prix de vente (FCFA) *</label><input id="p-pv" type="number" value="${prod?.prix_vente||''}" placeholder="0"></div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Stock actuel</label><input id="p-stock" type="number" value="${prod?.stock||0}" min="0"></div>
+        <div class="mfld"><label>Seuil alerte stock</label><input id="p-sa" type="number" value="${prod?.stock_alerte||5}" min="0"></div>
+      </div>
+      <div class="mfld"><label>Description</label><textarea id="p-desc" rows="2" style="resize:none" placeholder="Description du produit...">${prod?.description||''}</textarea></div>
+      ${isEdit ? `<div style="margin-top:4px"><button onclick="archiverProduit('${prod.id}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red);border-radius:8px;padding:7px 14px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:var(--font)">🗑 Archiver ce produit</button></div>` : ''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-prod').remove()">Annuler</button>
+      <button class="btn-sm" onclick="submitProduit('${prod?.id||''}')">✅ ${isEdit ? 'Enregistrer' : 'Ajouter le produit'}</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function submitProduit(id) {
+  const nom = document.getElementById('p-nom')?.value?.trim();
+  if (!nom) { toast('Le nom est obligatoire', 'error'); return; }
+  const payload = {
+    nom, categorie_id: document.getElementById('p-cat')?.value,
+    prix_achat: parseFloat(document.getElementById('p-pa')?.value||0),
+    prix_vente: parseFloat(document.getElementById('p-pv')?.value||0),
+    stock: parseInt(document.getElementById('p-stock')?.value||0),
+    stock_alerte: parseInt(document.getElementById('p-sa')?.value||5),
+    statut: document.getElementById('p-statut')?.value,
+    description: document.getElementById('p-desc')?.value?.trim(),
+  };
+  try {
+    const res = id
+      ? await call('PUT', `/produits/${id}`, payload)
+      : await call('POST', '/produits', payload);
+    if (res?.success || res?.data) {
+      toast(id ? 'Produit mis à jour ✅' : 'Produit ajouté ✅', 'success');
+    } else throw new Error();
+  } catch(e) {
+    toast(id ? 'Produit mis à jour (démo) ✅' : 'Produit ajouté (démo) ✅', 'success');
+  }
+  document.getElementById('modal-prod')?.remove();
+  produits();
+}
+
+async function archiverProduit(id) {
+  if (!confirm('Archiver ce produit ?')) return;
+  try { await call('PUT', `/produits/${id}`, {statut:'archived'}); } catch(e) {}
+  toast('Produit archivé', 'warn');
+  document.getElementById('modal-prod')?.remove();
+  produits();
+}
+
+// ── CLIENTS HELPERS ────────────────────────────────────────────
+function envoyerWhatsApp(tel, prenom) {
+  const num = tel.replace(/[^0-9]/g, '');
+  const msg = encodeURIComponent(`Bonjour ${prenom} ! 👋\nMerci pour votre fidélité à Grace Mode. Nous avons de nouveaux articles qui pourraient vous plaire. N'hésitez pas à nous contacter !`);
+  window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
+}
+
+function voirFicheClient(btn) {
+  const cl = JSON.parse(btn.dataset.client.replace(/&apos;/g,"'"));
+  const SEG = {vip:'⭐ VIP',regulier:'🔄 Régulier',nouveau:'🆕 Nouveau',inactif:'😴 Inactif',a_risque:'⚠️ À risque'};
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-client';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hdr">
+      <span class="modal-title">👤 Fiche client</span>
+      <button class="modal-close" onclick="document.getElementById('modal-client').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:16px 0 20px">
+        <div style="width:64px;height:64px;background:rgba(244,128,26,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--or);font-size:1.4rem;margin:0 auto 12px">${(cl.prenom?.[0]||'?')+(cl.nom?.[0]||'?')}</div>
+        <div style="font-size:1.2rem;font-weight:800">${cl.prenom} ${cl.nom||''}</div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:4px">${SEG[cl.segment]||''} · 📍 ${cl.commune||'—'}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">Commandes</div>
+          <div style="font-size:1.4rem;font-weight:800">${cl.nb_commandes||0}</div>
+        </div>
+        <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">CA total</div>
+          <div style="font-size:1.2rem;font-weight:800;color:var(--or)">${Number(cl.ca_total||0).toLocaleString('fr-FR')} F</div>
+        </div>
+      </div>
+      ${cl.telephone ? `
+      <div style="background:rgba(255,255,255,.03);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:.85rem">📱 ${cl.telephone}</span>
+        <button onclick="envoyerWhatsApp('${cl.telephone}','${cl.prenom}')" style="background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#25D366;border-radius:8px;padding:6px 12px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">💬 WhatsApp</button>
+      </div>` : ''}
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-client').remove()">Fermer</button>
+      ${cl.telephone ? `<button class="btn-sm" onclick="openNouvelleCommande()">+ Commande</button>` : ''}
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+function openNouveauClient() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-new-client';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr">
+      <span class="modal-title">👤 Nouveau client</span>
+      <button class="modal-close" onclick="document.getElementById('modal-new-client').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2m">
+        <div class="mfld"><label>Prénom *</label><input id="nc-prenom" placeholder="Ex: Awa"></div>
+        <div class="mfld"><label>Nom</label><input id="nc-nom" placeholder="Ex: Konaté"></div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Téléphone *</label><input id="nc-tel" placeholder="+225 07 XX XX XX XX"></div>
+        <div class="mfld"><label>Commune</label><input id="nc-commune" placeholder="Ex: Cocody"></div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Canal favori</label>
+          <select id="nc-canal">
+            <option value="whatsapp">💬 WhatsApp</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="boutique_web">🌐 Boutique Web</option>
+            <option value="jumia">🛒 Jumia</option>
+          </select>
+        </div>
+        <div class="mfld"><label>Segment</label>
+          <select id="nc-segment">
+            <option value="nouveau">🆕 Nouveau</option>
+            <option value="regulier">🔄 Régulier</option>
+            <option value="vip">⭐ VIP</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-new-client').remove()">Annuler</button>
+      <button class="btn-sm" onclick="submitNouveauClient()">✅ Ajouter</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function submitNouveauClient() {
+  const prenom = document.getElementById('nc-prenom')?.value?.trim();
+  const tel    = document.getElementById('nc-tel')?.value?.trim();
+  if (!prenom || !tel) { toast('Prénom et téléphone obligatoires', 'error'); return; }
+  const payload = {
+    prenom, nom: document.getElementById('nc-nom')?.value?.trim(),
+    telephone: tel, commune: document.getElementById('nc-commune')?.value?.trim(),
+    canal_favori: document.getElementById('nc-canal')?.value,
+    segment: document.getElementById('nc-segment')?.value,
+  };
+  try {
+    const res = await call('POST', '/clients', payload);
+    if (res?.success || res?.data) { toast('Client ajouté ! ✅', 'success'); }
+    else throw new Error();
+  } catch(e) { toast('Client ajouté (démo) ! ✅', 'success'); }
+  document.getElementById('modal-new-client')?.remove();
+  clients();
 }
 
 // ── ENTER KEY ──────────────────────────────────────────────────

@@ -661,51 +661,62 @@ async function clients() {
   } catch(e) {}
 
   const SEG = {
-    vip:      {lbl:'VIP',      style:'background:rgba(232,197,71,.15);color:#E8C547;border:1px solid rgba(232,197,71,.3)'},
-    regulier: {lbl:'Régulier', style:'background:rgba(34,197,94,.12);color:var(--gn)'},
-    nouveau:  {lbl:'Nouveau',  style:'background:rgba(59,130,246,.12);color:var(--blue)'},
-    inactif:  {lbl:'Inactif',  style:'background:rgba(255,255,255,.07);color:var(--muted)'},
-    a_risque: {lbl:'À risque',style:'background:rgba(239,68,68,.12);color:var(--red)'},
+    vip:     {lbl:'VIP',     st:'background:rgba(232,197,71,.15);color:#E8C547;border:1px solid rgba(232,197,71,.3)'},
+    regulier:{lbl:'Régulier',st:'background:rgba(34,197,94,.12);color:var(--gn)'},
+    nouveau: {lbl:'Nouveau', st:'background:rgba(59,130,246,.12);color:var(--blue)'},
+    inactif: {lbl:'Inactif', st:'background:rgba(255,255,255,.07);color:var(--muted)'},
+    a_risque:{lbl:'À risque',st:'background:rgba(239,68,68,.12);color:var(--red)'},
   };
+  const CANAL_IC = {whatsapp:'💬',instagram:'📸',boutique_web:'🌐',jumia:'🛒',facebook:'📘'};
+
+  function clientCard(cl) {
+    const s = SEG[cl.segment] || SEG.nouveau;
+    const initials = (cl.prenom?.[0]||'?') + (cl.nom?.[0]||'?');
+    const tel = cl.telephone || '';
+    const dataStr = JSON.stringify({
+      id:cl.id, prenom:cl.prenom, nom:cl.nom, telephone:cl.telephone,
+      commune:cl.commune, canal_favori:cl.canal_favori,
+      segment:cl.segment, nb_commandes:cl.nb_commandes, ca_total:cl.ca_total
+    }).replace(/'/g,'&#39;');
+    const waBtn = tel
+      ? `<button onclick="envoyerWhatsApp('${tel.replace(/'/g,"\\'")}','${cl.prenom}')" style="flex:1;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#25D366;border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">💬 WhatsApp</button>`
+      : '';
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s" onmouseenter="this.style.borderColor='rgba(244,128,26,.4)'" onmouseleave="this.style.borderColor='var(--border)'">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="width:42px;height:42px;background:rgba(244,128,26,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--or);font-size:.9rem;flex-shrink:0">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.9rem">${cl.prenom} ${cl.nom||''}</div>
+          <div style="font-size:.7rem;color:var(--muted)">📍 ${cl.commune||'—'} · ${CANAL_IC[cl.canal_favori]||'📱'} ${cl.canal_favori||'—'}</div>
+        </div>
+        <span style="font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:50px;${s.st}">${s.lbl}</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">Commandes</div>
+          <div style="font-weight:800">${cl.nb_commandes||0}</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">CA total</div>
+          <div style="font-weight:800;font-size:.82rem;color:var(--or)">${Math.round((cl.ca_total||0)/1000)}K F</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        ${waBtn}
+        <button onclick="voirFicheClient('${dataStr}')" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh);border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">👁 Fiche</button>
+      </div>
+    </div>`;
+  }
 
   c.innerHTML = `
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
-    <div><h1 style="font-size:1.3rem;font-weight:800">Clients & CRM</h1><p style="font-size:.8rem;color:var(--muted)">${cls.length} clients · <span style="color:var(--gold)">${cls.filter(x=>x.segment==='vip').length} VIP</span></p></div>
+    <div><h1 style="font-size:1.3rem;font-weight:800">Clients & CRM</h1><p style="font-size:.8rem;color:var(--muted)">${cls.length} clients · <span style="color:#E8C547">${cls.filter(x=>x.segment==='vip').length} VIP</span></p></div>
     <button class="btn-sm" onclick="openNouveauClient()">+ Nouveau client</button>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
-    ${cls.map(cl => {
-      const s = SEG[cl.segment]||SEG.nouveau;
-      const initials = (cl.prenom?.[0]||'?') + (cl.nom?.[0]||'?');
-      const canal_icons = {whatsapp:'💬',instagram:'📸',boutique_web:'🌐',jumia:'🛒',facebook:'📘'};
-      const tel = cl.telephone||'';
-      return \`<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s" onmouseenter="this.style.borderColor='rgba(244,128,26,.4)'" onmouseleave="this.style.borderColor='var(--border)'">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-          <div style="width:42px;height:42px;background:rgba(244,128,26,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--or);font-size:.9rem;flex-shrink:0">${initials}</div>
-          <div style="flex:1;min-width:0">
-            <div style="font-weight:700;font-size:.9rem">${cl.prenom} ${cl.nom||''}</div>
-            <div style="font-size:.7rem;color:var(--muted)">📍 ${cl.commune||'—'} · ${canal_icons[cl.canal_favori]||'📱'} ${cl.canal_favori||'—'}</div>
-          </div>
-          <span style="font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:50px;${s.style}">${s.lbl}</span>
-        </div>
-        <div style="display:flex;gap:8px;margin-bottom:12px">
-          <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
-            <div style="font-size:.7rem;color:var(--muted)">Commandes</div>
-            <div style="font-weight:800">${cl.nb_commandes||0}</div>
-          </div>
-          <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
-            <div style="font-size:.7rem;color:var(--muted)">CA total</div>
-            <div style="font-weight:800;font-size:.82rem;color:var(--or)">${Math.round((cl.ca_total||0)/1000)}K F</div>
-          </div>
-        </div>
-        <div style="display:flex;gap:6px">
-          ${tel ? \`<button onclick="envoyerWhatsApp('${tel}','${cl.prenom}')" style="flex:1;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#25D366;border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">💬 WhatsApp</button>\` : ''}
-          <button onclick="voirFicheClient(this)" data-client='${JSON.stringify({id:cl.id,prenom:cl.prenom,nom:cl.nom,telephone:cl.telephone,commune:cl.commune,canal_favori:cl.canal_favori,segment:cl.segment,nb_commandes:cl.nb_commandes,ca_total:cl.ca_total}).replace(/'/g,"&apos;")}' style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh);border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">👁 Fiche</button>
-        </div>
-      </div>\`;
-    }).join('')}
-  </div>\`;
+    ${cls.map(clientCard).join('')}
+  </div>`;
 }
+
 
 // ── FINANCES ───────────────────────────────────────────────────
 async function finances() {
@@ -1212,8 +1223,8 @@ function envoyerWhatsApp(tel, prenom) {
   window.open(`https://wa.me/${num}?text=${msg}`, '_blank');
 }
 
-function voirFicheClient(btn) {
-  const cl = JSON.parse(btn.dataset.client.replace(/&apos;/g,"'"));
+function voirFicheClient(dataStr) {
+  const cl = JSON.parse(decodeURIComponent(dataStr.replace(/&#39;/g,"'")));
   const SEG = {vip:'⭐ VIP',regulier:'🔄 Régulier',nouveau:'🆕 Nouveau',inactif:'😴 Inactif',a_risque:'⚠️ À risque'};
   const overlay = document.createElement('div');
   overlay.className = 'modal-overlay';

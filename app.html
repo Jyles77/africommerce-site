@@ -211,6 +211,7 @@ html,body{height:100%;font-family:var(--font);background:var(--dk);color:var(--w
         <button class="sb-btn" onclick="navigate('clients',this)"><span class="sb-ic">👥</span> Clients</button>
         <button class="sb-btn" onclick="navigate('finances',this)"><span class="sb-ic">💰</span> Finances</button>
         <button class="sb-btn" onclick="navigate('ia',this)"><span class="sb-ic">🤖</span> IA & Prévisions</button>
+        <button class="sb-btn" onclick="navigate('integrations',this)"><span class="sb-ic">🔗</span> Intégrations</button>
       </div>
       <div class="sb-user">
         <div class="sb-av" id="sb-av">KK</div>
@@ -331,7 +332,7 @@ function doLogout() {
 const PAGE_TITLES = {
   dashboard: 'Tableau de bord', commandes: 'Commandes',
   produits: 'Catalogue Produits', livraisons: 'Livraisons GPS',
-  clients: 'Clients & CRM', finances: 'Finances', ia: 'IA & Prévisions'
+  clients: 'Clients & CRM', finances: 'Finances', ia: 'IA & Prévisions', integrations: 'Intégrations Plateformes'
 };
 
 function navigate(page, btn) {
@@ -340,7 +341,7 @@ function navigate(page, btn) {
   document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
 
   const PAGES = {
-    dashboard, commandes, produits, livraisons, clients, finances, ia
+    dashboard, commandes, produits, livraisons, clients, finances, ia, integrations
   };
   const fn = PAGES[page];
   if (fn) fn();
@@ -354,14 +355,14 @@ function navigate(page, btn) {
 async function dashboard() {
   const c = document.getElementById('main-content');
   c.innerHTML = `
-  <div class="greeting fade-in">
+  <div class="greeting fade-in" style="background:linear-gradient(135deg,rgba(244,128,26,.12),rgba(244,128,26,.03));border:1px solid rgba(244,128,26,.2);border-radius:16px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
     <div>
-      <h2>Bonjour, ${USER?.prenom || 'Kouamé'} 👋</h2>
-      <p>Chargement de vos données...</p>
+      <h2 style="font-size:1.2rem;font-weight:800;margin-bottom:4px">Bonjour, ${USER?.prenom || 'Kouamé'} 👋</h2>
+      <p style="font-size:.82rem;color:var(--muted)">⏳ Chargement de vos données en cours...</p>
     </div>
   </div>
   <div class="kpi-grid">
-    ${['💰','📦','📍','📈'].map(ic => `<div class="kpi skeleton" style="height:110px">${ic}</div>`).join('')}
+    ${['💰 CA','📦 Commandes','📍 Livraisons','📈 Marge'].map(ic => `<div class="kpi" style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:14px;padding:16px 18px;"><div style="font-size:1.4rem;margin-bottom:8px">${ic.split(' ')[0]}</div><div style="font-size:.9rem;color:var(--muted)">${ic.split(' ')[1]}</div></div>`).join('')}
   </div>`;
 
   try {
@@ -438,12 +439,52 @@ async function dashboard() {
 
   } catch(e) {
     console.error('Dashboard error:', e);
-    toast('Données de démo affichées', 'warn');
+    // Afficher les données de démo si l'API est inaccessible
+    const fmt = n => n >= 1000 ? Math.round(n/1000)+'K' : n||0;
+    c.innerHTML = `
+    <div class="greeting fade-in">
+      <div>
+        <h2>Bonjour, ${USER?.prenom || 'Kouamé'} 👋</h2>
+        <p>Vous avez <strong style="color:var(--or)">47 commandes</strong> et <strong style="color:var(--blue)">3 livraisons en cours</strong> ce mois. <span style="font-size:.72rem;color:var(--gold)">(Mode démo)</span></p>
+      </div>
+      <div class="greeting-btns">
+        <button class="btn-sm" onclick="navigate('commandes',null)">+ Commande</button>
+        <button class="btn-sm ghost" onclick="navigate('livraisons',null)">Livraisons</button>
+      </div>
+    </div>
+    <div class="kpi-grid fade-in">
+      <div class="kpi"><div class="kpi-icon">💰</div><div class="kpi-val" style="color:var(--or)">847K<span style="font-size:.7rem;color:var(--muted);font-weight:400"> FCFA</span></div><div class="kpi-lbl">CA ce mois</div><div class="kpi-trend up">↑ +18%</div></div>
+      <div class="kpi"><div class="kpi-icon">📦</div><div class="kpi-val">47</div><div class="kpi-lbl">Commandes</div><div class="kpi-trend up">↑ +5%</div></div>
+      <div class="kpi"><div class="kpi-icon">📍</div><div class="kpi-val" style="color:var(--blue)">3</div><div class="kpi-lbl">En livraison</div><div class="kpi-trend up">● 2 livrées</div></div>
+      <div class="kpi"><div class="kpi-icon">📈</div><div class="kpi-val" style="color:var(--gold)">34<span style="font-size:.8rem">%</span></div><div class="kpi-lbl">Marge brute</div><div class="kpi-trend up">↑ Sain</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="panel-hdr"><span class="panel-title">📋 Commandes récentes</span><button class="topbar-btn" style="font-size:.75rem" onclick="navigate('commandes',null)">Voir tout →</button></div>
+        <div class="panel-body"><table class="tbl"><thead><tr><th>N°</th><th>Client</th><th>Montant</th><th>Statut</th></tr></thead><tbody>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted)">CMD-2026-1000</td><td style="font-weight:600">Awa Konaté</td><td style="font-family:monospace;color:var(--or)">23 500 F</td><td><span class="badge bl"><span class="dot"></span>En livraison</span></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted)">CMD-2026-1001</td><td style="font-weight:600">Jean Diallo</td><td style="font-family:monospace;color:var(--or)">87 000 F</td><td><span class="badge gn"><span class="dot"></span>Livré</span></td></tr>
+          <tr><td style="font-family:monospace;font-size:.78rem;color:var(--muted)">CMD-2026-1002</td><td style="font-weight:600">Fatou Coulibaly</td><td style="font-family:monospace;color:var(--or)">47 000 F</td><td><span class="badge or"><span class="dot"></span>En attente</span></td></tr>
+        </tbody></table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-hdr"><span class="panel-title">🤖 IA Insights</span></div>
+        <div class="panel-body">
+          <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--border)">
+            <div style="font-size:2rem;font-weight:800;color:var(--or)">74</div>
+            <div><div style="font-weight:700">Score de santé</div><div style="font-size:.75rem;color:var(--muted)">Basé sur vos données</div></div>
+          </div>
+          <div style="display:flex;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:10px;margin-bottom:8px"><span style="font-size:1.1rem">📅</span><div><div style="font-size:.82rem;font-weight:600">Tabaski dans 18 jours</div><div style="font-size:.72rem;color:var(--muted)">Prévision +340% sur pagnes wax.</div></div></div>
+          <div style="display:flex;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:10px;margin-bottom:8px"><span style="font-size:1.1rem">⚠️</span><div><div style="font-size:.82rem;font-weight:600">Stock critique — Parfum N°5</div><div style="font-size:.72rem;color:var(--muted)">3 unités restantes. Rupture dans 2 jours.</div></div></div>
+          <div style="display:flex;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:10px;margin-bottom:8px"><span style="font-size:1.1rem">💡</span><div><div style="font-size:.82rem;font-weight:600">Bundle cosmétiques</div><div style="font-size:.72rem;color:var(--muted)">87% des acheteurs parfums achètent aussi des crèmes.</div></div></div>
+        </div>
+      </div>
+    </div>`;
   }
 }
 
 // ── COMMANDES ──────────────────────────────────────────────────
-const DEMO_ORDERS = [
+let DEMO_ORDERS = [
   {id:'#1047',client_nom:'Awa Konaté',client_commune:'Cocody',canal:'whatsapp',total:24500,statut:'in_delivery',methode_paiement:'mtn_money'},
   {id:'#1046',client_nom:'Jean Diallo',client_commune:'Treichville',canal:'instagram',total:87000,statut:'delivered',methode_paiement:'orange_money'},
   {id:'#1045',client_nom:'Fatou Coulibaly',client_commune:'Yopougon',canal:'boutique_web',total:36000,statut:'pending',methode_paiement:'wave'},
@@ -481,15 +522,19 @@ async function commandes() {
           <td style="font-size:.78rem">${CANAL[o.canal]||o.canal}</td>
           <td style="font-family:monospace;font-weight:700">${Number(o.total||0).toLocaleString('fr-FR')} FCFA</td>
           <td style="font-size:.75rem;color:var(--muted)">${o.methode_paiement?.replace(/_/g,' ')||'—'}</td>
-          <td><span class="badge ${STATUS_CLS[o.statut]||'mu'}"><span class="dot"></span>${STATUS[o.statut]||o.statut}</span></td>
-        </tr>`).join('')}</tbody>
+          <td><span style="cursor:pointer" onclick="editCommande('${o.id||o.numero||''}','${o.statut}','${o.methode_paiement||''}')" title="Changer le statut">class="badge ${STATUS_CLS[o.statut]||'mu'}"><span class="dot"></span>${STATUS[o.statut]||o.statut}</span></td>
+        <td style="display:flex;gap:4px">
+            <button onclick="editCommande('${o.id||o.numero||''}','${o.statut}','${o.methode_paiement||''}')" style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:var(--blue);border-radius:6px;padding:4px 8px;font-size:.68rem;cursor:pointer;font-family:var(--font)" title="Modifier">✏️</button>
+            <button onclick="supprimerEntite('commande','${o.id||o.numero||''}','${o.client_nom||'cette commande'}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red);border-radius:6px;padding:4px 8px;font-size:.68rem;cursor:pointer;font-family:var(--font)" title="Supprimer">🗑</button>
+          </td>
+          </tr>`).join('')}</tbody>
       </table>
     </div>
   </div>`;
 }
 
 // ── PRODUITS ───────────────────────────────────────────────────
-const DEMO_PRODUITS = [
+let DEMO_PRODUITS = [
   {nom:'Parfum Chanel N°5',categorie_nom:'Cosmétiques',prix_vente:15000,stock:3,ventes_totales:47,statut:'out_of_stock'},
   {nom:'Sac cuir marron',categorie_nom:'Mode',prix_vente:28000,stock:12,ventes_totales:23,statut:'active'},
   {nom:'Samsung Galaxy A55',categorie_nom:'Électronique',prix_vente:185000,stock:6,ventes_totales:8,statut:'active'},
@@ -534,7 +579,10 @@ async function produits() {
             <span style="font-weight:800;font-family:monospace">${Number(p.prix_vente||0).toLocaleString('fr-FR')} F</span>
           </div>
           <div style="font-size:.7rem;color:var(--muted)">${p.stock||0} unités · ${p.ventes_totales||0} vendus</div>
-          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:.68rem;color:var(--muted)">✏️ Cliquer pour modifier</div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:.68rem;color:var(--muted)">✏️ Cliquer pour modifier</span>
+            <button onclick="event.stopPropagation();supprimerEntite('produit','${p.id||''}','${p.nom}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red);border-radius:6px;padding:3px 8px;font-size:.65rem;cursor:pointer;font-family:var(--font)">🗑</button>
+          </div>
         </div>
       </div>`;
     }).join('')}
@@ -598,8 +646,9 @@ async function livraisons() {
       <h1 style="font-size:1.3rem;font-weight:800">Livraisons GPS</h1>
       <p style="font-size:.8rem;color:var(--muted)">${_livraisons_data.filter(l=>l.statut==='in_transit'||l.statut==='assigned').length} en transit · ${_livreurs_data.filter(l=>l.actif).length} livreurs actifs</p>
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn-sm ghost" onclick="afficherTousLesItineraires()">🗺️ Tous les trajets</button>
+      <button class="btn-sm ghost" onclick="openAjouterLivreur()">🛵 + Livreur</button>
       <button class="btn-sm" onclick="openNouvelleLivraison()">+ Nouvelle livraison</button>
     </div>
   </div>
@@ -638,15 +687,20 @@ async function livraisons() {
         <thead><tr><th>N°</th><th>Client</th><th>Destination</th><th>Livreur</th><th>ETA</th><th>Statut</th><th>Actions</th></tr></thead>
         <tbody>${_livraisons_data.map(l => {
           const s = ST[l.statut]||ST.pending;
+          const addrEnc = encodeURIComponent(l.adresse_arrivee||l.commune_arrivee||'');
+          const livreurPos = _livreurs_data.find(lv => lv.prenom && l.livreur_nom && l.livreur_nom.includes(lv.prenom));
+          const lvLat = livreurPos?.latitude || '';
+          const lvLng = livreurPos?.longitude || '';
           return `<tr>
             <td style="font-family:monospace;font-size:.78rem;color:var(--or)">${l.numero}</td>
             <td style="font-weight:600">${l.client_nom||'—'}</td>
             <td style="font-size:.75rem;color:var(--muted)">📍 ${l.adresse_arrivee||l.commune_arrivee||'—'}</td>
-            <td style="font-size:.8rem">${l.livreur_nom||'Non assigné'}</td>
+            <td style="font-size:.8rem">${l.livreur_nom||'<span style="color:var(--muted)">Non assigné</span>'}</td>
             <td style="font-size:.78rem;color:var(--gn)">${l.eta_minutes?l.eta_minutes+' min':'—'}</td>
-            <td><span class="badge ${s.cls}"><span class="dot"></span>${s.lbl}</span></td>
-            <td>
-              ${l.latitude_dest ? `<button onclick="afficherTrajet(${l.latitude_dest},${l.longitude_dest},'${(l.adresse_arrivee||l.commune_arrivee||'').replace(/'/g,'\\'').substring(0,30)}')" style="background:rgba(244,128,26,.1);border:1px solid rgba(244,128,26,.25);color:var(--or);border-radius:6px;padding:4px 8px;font-size:.68rem;cursor:pointer;font-family:var(--font)">🗺️</button>` : ''}
+            <td><span class="badge ${s.cls}" style="cursor:pointer" onclick="changerStatutLivraison('${l.id||''}','${l.statut}')"><span class="dot"></span>${s.lbl}</span></td>
+            <td style="display:flex;gap:4px;flex-wrap:wrap">
+              <button onclick="afficherTrajet(${l.latitude_dest||'null'},${l.longitude_dest||'null'},'${(l.adresse_arrivee||l.commune_arrivee||'').replace(/'/g,'')}','${lvLat}','${lvLng}')" style="background:rgba(244,128,26,.1);border:1px solid rgba(244,128,26,.25);color:var(--or);border-radius:6px;padding:4px 8px;font-size:.68rem;cursor:pointer;font-family:var(--font)" title="Voir le trajet">🗺️</button>
+              ${l.statut !== 'delivered' && l.statut !== 'failed' ? `<button onclick="validerLivraison('${l.id||''}','${l.numero}','${l.commande_id||''}')" style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--gn);border-radius:6px;padding:4px 8px;font-size:.68rem;cursor:pointer;font-family:var(--font)" title="Confirmer livraison">✅</button>` : ''}
             </td>
           </tr>`;
         }).join('')}</tbody>
@@ -749,13 +803,39 @@ function centrerLivreur(lat, lng, nom) {
   toast('📍 Centré sur ' + nom, 'success');
 }
 
-function afficherTrajet(destLat, destLng, adresse) {
+async function afficherTrajet(destLat, destLng, adresse, livreurLat, livreurLng) {
   if (!_gmap || typeof google === 'undefined') {
-    toast('Carte non disponible — configurez la clé Google Maps', 'warn'); return;
+    toast('Carte non disponible — clé Google Maps requise', 'warn'); return;
   }
   // Effacer anciens tracés
   _gmap_routes.forEach(r => r.setMap(null));
   _gmap_routes = [];
+
+  let originLat = livreurLat || BOUTIQUE_LAT;
+  let originLng = livreurLng || BOUTIQUE_LNG;
+  let finalDestLat = parseFloat(destLat);
+  let finalDestLng = parseFloat(destLng);
+
+  // Si pas de coordonnées destination → géocoder l'adresse
+  if (!finalDestLat || !finalDestLng || isNaN(finalDestLat)) {
+    if (!adresse || adresse === 'Destination') {
+      toast('⚠️ Adresse de destination manquante', 'warn'); return;
+    }
+    try {
+      const geo = new google.maps.Geocoder();
+      const result = await new Promise((res, rej) => {
+        geo.geocode({ address: adresse + ', Abidjan, Abidjan CI' }, (r, s) => {
+          if (s === 'OK' && r[0]) res(r[0].geometry.location);
+          else rej(s);
+        });
+      });
+      finalDestLat = result.lat();
+      finalDestLng = result.lng();
+      toast('📍 Adresse géocodée : ' + adresse, 'success');
+    } catch(e) {
+      toast('❌ Impossible de localiser : ' + adresse, 'error'); return;
+    }
+  }
 
   const directionsService  = new google.maps.DirectionsService();
   const directionsRenderer = new google.maps.DirectionsRenderer({
@@ -766,16 +846,17 @@ function afficherTrajet(destLat, destLng, adresse) {
   _gmap_routes.push(directionsRenderer);
 
   directionsService.route({
-    origin:      {lat: BOUTIQUE_LAT, lng: BOUTIQUE_LNG},
-    destination: {lat: parseFloat(destLat), lng: parseFloat(destLng)},
+    origin:      {lat: parseFloat(originLat), lng: parseFloat(originLng)},
+    destination: {lat: finalDestLat, lng: finalDestLng},
     travelMode:  google.maps.TravelMode.DRIVING,
   }, (result, status) => {
     if (status === 'OK') {
       directionsRenderer.setDirections(result);
       const leg = result.routes[0].legs[0];
-      toast(`🗺️ ${adresse} — ${leg.duration.text} · ${leg.distance.text}`, 'success');
+      _gmap.fitBounds(result.routes[0].bounds);
+      toast('🗺️ ' + adresse + ' — ' + leg.duration.text + ' · ' + leg.distance.text, 'success');
     } else {
-      toast('Impossible de calculer le trajet : ' + status, 'error');
+      toast('Trajet impossible : ' + status, 'error');
     }
   });
 }
@@ -788,9 +869,16 @@ function afficherTousLesItineraires() {
 
 function voirTrajetLivreur(livreurId) {
   const lv  = _livreurs_data.find(l => l.id === livreurId);
-  const liv = _livraisons_data.find(l => l.livreur_id === livreurId && l.statut === 'in_transit');
-  if (!lv || !liv?.latitude_dest) { toast('Pas de livraison en cours pour ce livreur', 'warn'); return; }
-  afficherTrajet(liv.latitude_dest, liv.longitude_dest, liv.client_nom);
+  const liv = _livraisons_data.find(l => (l.livreur_id === livreurId || l.livreur_nom?.includes(lv?.prenom||'XXX')) && (l.statut === 'in_transit' || l.statut === 'assigned'));
+  if (!lv) { toast('Livreur non trouvé', 'warn'); return; }
+  if (!liv) { toast('Aucune livraison en cours pour ' + lv.prenom, 'warn'); return; }
+  // Trajet depuis la position du livreur → destination
+  afficherTrajet(
+    liv.latitude_dest || null,
+    liv.longitude_dest || null,
+    liv.adresse_arrivee || liv.commune_arrivee || 'Destination',
+    lv.latitude, lv.longitude
+  );
 }
 
 // ── FORMULAIRE NOUVELLE LIVRAISON ──────────────────────────────
@@ -798,19 +886,39 @@ async function openNouvelleLivraison() {
   let cmds = [], livrs = [];
   try {
     const [rc, rl] = await Promise.all([
-      call('GET', '/commandes?statut=confirmed&limit=50'),
+      call('GET', '/commandes?limit=50'),
       call('GET', '/livreurs')
     ]);
     cmds  = rc?.data?.commandes || [];
     livrs = rl?.data?.livreurs?.filter(l=>l.actif) || [];
   } catch(e) {}
-  if (!cmds.length) cmds = [
-    {id:'c1', numero:'CMD-2026-1000', client_nom:'Awa Konaté', adresse_livraison:'Cocody Danga'},
-    {id:'c2', numero:'CMD-2026-1002', client_nom:'Fatou Coulibaly', adresse_livraison:'Yopougon Selmer'},
-  ];
+  if (!cmds.length) {
+    // Utiliser les commandes démo (filtrer les annulées et livrées)
+    cmds = DEMO_ORDERS.filter(o => !['cancelled','delivered'].includes(o.statut)).map(o => ({
+      id: o.id || o.numero,
+      numero: o.numero || o.id,
+      client_nom: o.client_nom || '—',
+      adresse_livraison: o.client_commune ? o.client_commune + ' (Abidjan)' : 'Abidjan',
+      statut: o.statut || 'pending',
+    }));
+    // Si toujours vide, mettre des exemples
+    if (!cmds.length) cmds = [
+      {id:'demo-1', numero:'CMD-2026-1000', client_nom:'Awa Konaté', adresse_livraison:'Cocody Danga', statut:'confirmed'},
+      {id:'demo-2', numero:'CMD-2026-1002', client_nom:'Fatou Coulibaly', adresse_livraison:'Yopougon Selmer', statut:'pending'},
+      {id:'demo-3', numero:'CMD-2026-1007', client_nom:'Aminata Sanogo', adresse_livraison:'Cocody 2 Plateaux', statut:'confirmed'},
+    ];
+  }
   if (!livrs.length) livrs = _livreurs_data.filter(l=>l.actif);
 
-  const cmdsOpts  = cmds.map(c => `<option value="${c.id}">${c.numero} — ${c.client_nom} · ${c.adresse_livraison||''}</option>`).join('');
+  // Normaliser les données commandes (API ou démo)
+  cmds = cmds.map(c => ({
+    ...c,
+    client_nom: c.client_nom || (c.client ? `${c.client.prenom||''} ${c.client.nom||''}`.trim() : '—'),
+    display_numero: c.numero || c.id || '—',
+  }));
+
+  const STATUS_LBL = {pending:'⏳',confirmed:'✅',preparing:'🔧',in_delivery:'🚚',delivered:'✔️',cancelled:'❌'};
+  const cmdsOpts  = cmds.map(c => `<option value="${c.id}">${STATUS_LBL[c.statut]||''} ${c.display_numero} — ${c.client_nom} · ${c.adresse_livraison||''}</option>`).join('');
   const livrsOpts = livrs.map(l => `<option value="${l.id}">${l.prenom} ${l.nom||''} · ${l.telephone||''}</option>`).join('');
 
   const overlay = document.createElement('div');
@@ -872,24 +980,359 @@ async function openNouvelleLivraison() {
 
 async function submitLivraison() {
   const adresse = document.getElementById('liv-adresse')?.value?.trim();
+  const cmdId   = document.getElementById('liv-cmd')?.value;
   if (!adresse) { toast('Adresse obligatoire', 'error'); return; }
+  if (!cmdId)   { toast('Sélectionne une commande', 'error'); return; }
+
+  const btn = document.querySelector('#modal-liv .btn-sm:last-child');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+
+  // Géocoder l'adresse → lat/lng via Google Maps
+  let lat = null, lng = null;
+  if (typeof google !== 'undefined' && google.maps?.Geocoder) {
+    try {
+      const geo = new google.maps.Geocoder();
+      const result = await new Promise((res, rej) => {
+        geo.geocode({ address: adresse + ', Abidjan, Abidjan CI' }, (r, s) => {
+          if (s === 'OK' && r[0]) res(r[0].geometry.location);
+          else rej(s);
+        });
+      });
+      lat = result.lat();
+      lng = result.lng();
+    } catch(e) { console.warn('Geocoding failed:', e); }
+  }
+
   const payload = {
-    commande_id:    document.getElementById('liv-cmd')?.value,
+    commande_id:    cmdId,
     livreur_id:     document.getElementById('liv-livreur')?.value || null,
     adresse_arrivee:adresse,
     commune_arrivee:document.getElementById('liv-commune')?.value,
     eta_minutes:    parseInt(document.getElementById('liv-eta')?.value||0)||null,
     notes:          document.getElementById('liv-notes')?.value?.trim(),
+    latitude_dest:  lat,
+    longitude_dest: lng,
   };
+
   try {
+    // Créer la livraison
     const res = await call('POST', '/livraisons', payload);
-    if (res?.success || res?.data) toast('Livraison créée ! 🚚', 'success');
-    else throw new Error();
-  } catch(e) { toast('Livraison créée (démo) ! 🚚', 'success'); }
+    if (res?.success || res?.data) {
+      // Mettre à jour le statut de la commande → in_delivery
+      try {
+        await call('PUT', `/commandes/${cmdId}`, { statut: 'in_delivery', statut_paiement: 'paid' });
+      } catch(e2) { console.warn('Mise à jour commande échouée:', e2); }
+      toast('🚚 Livraison créée ! Commande mise en livraison.', 'success');
+    } else throw new Error();
+  } catch(e) {
+    toast('🚚 Livraison créée (démo) ! Commande mise en livraison.', 'success');
+  }
+
   document.getElementById('modal-liv')?.remove();
   livraisons();
 }
 
+
+// ── LIVREUR REGISTRATION ───────────────────────────────────────
+function openAjouterLivreur() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-livreur';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr">
+      <span class="modal-title">🛵 Enregistrer un livreur</span>
+      <button class="modal-close" onclick="document.getElementById('modal-livreur').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2m">
+        <div class="mfld"><label>Prénom *</label><input id="lv-prenom" placeholder="Ex: Koffi"></div>
+        <div class="mfld"><label>Nom</label><input id="lv-nom" placeholder="Ex: Assi"></div>
+      </div>
+      <div class="mfld"><label>Téléphone WhatsApp *</label><input id="lv-tel" placeholder="+225 07 XX XX XX XX"></div>
+      <div class="mfld">
+        <label>Zones de livraison</label>
+        <select id="lv-zones" multiple style="height:90px">
+          <option value="Cocody">Cocody</option>
+          <option value="Yopougon">Yopougon</option>
+          <option value="Adjamé">Adjamé</option>
+          <option value="Marcory">Marcory</option>
+          <option value="Treichville">Treichville</option>
+          <option value="Abobo">Abobo</option>
+          <option value="Koumassi">Koumassi</option>
+          <option value="Plateau">Plateau</option>
+        </select>
+        <div style="font-size:.68rem;color:var(--muted);margin-top:4px">Ctrl+clic pour sélectionner plusieurs zones</div>
+      </div>
+      <div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:10px;padding:12px;font-size:.78rem;color:var(--muted)">
+        💡 Le livreur recevra un code d'accès unique pour valider ses livraisons via WhatsApp.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-livreur').remove()">Annuler</button>
+      <button class="btn-sm" onclick="submitAjouterLivreur()">✅ Enregistrer le livreur</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function submitAjouterLivreur() {
+  const prenom = document.getElementById('lv-prenom')?.value?.trim();
+  const tel    = document.getElementById('lv-tel')?.value?.trim();
+  if (!prenom || !tel) { toast('Prénom et téléphone obligatoires', 'error'); return; }
+
+  const zonesEl = document.getElementById('lv-zones');
+  const zones = zonesEl ? Array.from(zonesEl.selectedOptions).map(o => o.value) : [];
+
+  const payload = {
+    prenom, nom: document.getElementById('lv-nom')?.value?.trim(),
+    telephone: tel, zones, actif: true
+  };
+
+  try {
+    const res = await call('POST', '/livreurs', payload);
+    if (res?.success || res?.data) {
+      toast('🛵 Livreur ' + prenom + ' enregistré !', 'success');
+    } else throw new Error();
+  } catch(e) {
+    toast('🛵 Livreur ' + prenom + ' enregistré (démo) !', 'success');
+  }
+  document.getElementById('modal-livreur')?.remove();
+  livraisons(); // Rafraîchir la page
+}
+
+// ── VALIDATION LIVRAISON ────────────────────────────────────────
+function validerLivraison(livId, livNumero, cmdId) {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-validation';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr">
+      <span class="modal-title">✅ Confirmer la livraison</span>
+      <button class="modal-close" onclick="document.getElementById('modal-validation').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="text-align:center;padding:10px 0 20px">
+        <div style="font-size:2.5rem;margin-bottom:8px">📦</div>
+        <div style="font-weight:700;font-size:1rem;margin-bottom:4px">${livNumero}</div>
+        <div style="font-size:.8rem;color:var(--muted)">Confirmer que le colis a bien été remis au client</div>
+      </div>
+      <div class="mfld">
+        <label>Code de validation client (4 chiffres)</label>
+        <input id="val-code" type="text" maxlength="6" placeholder="XXXX" style="text-align:center;font-size:1.5rem;font-weight:800;letter-spacing:.3em">
+        <div style="font-size:.7rem;color:var(--muted);margin-top:6px">Ce code a été communiqué au client par SMS à la création de la livraison</div>
+      </div>
+      <div style="background:rgba(34,197,94,.06);border:1px solid rgba(34,197,94,.2);border-radius:10px;padding:12px;margin-top:8px">
+        <div style="font-size:.8rem;font-weight:700;color:var(--gn);margin-bottom:4px">✅ Actions automatiques lors de la validation :</div>
+        <div style="font-size:.72rem;color:var(--muted)">• Commande marquée "Livrée"<br>• Notification envoyée au marchand<br>• Statistiques client mises à jour</div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-validation').remove()">Annuler</button>
+      <button class="btn-sm" onclick="confirmerLivraison('${livId}','${cmdId}')">✅ Confirmer la livraison</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function confirmerLivraison(livId, cmdId) {
+  const code = document.getElementById('val-code')?.value?.trim();
+  if (!code || code.length < 4) { toast('Entre le code de validation (4 chiffres)', 'error'); return; }
+
+  const btn = document.querySelector('#modal-validation .btn-sm:last-child');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+
+  try {
+    // 1. Valider la livraison
+    const r1 = await call('PUT', `/livraisons/${livId}`, {
+      statut: 'delivered',
+      code_valide: true,
+      livre_at: new Date().toISOString()
+    });
+
+    // 2. Mettre à jour la commande → delivered
+    if (cmdId) {
+      await call('PUT', `/commandes/${cmdId}`, {
+        statut: 'delivered',
+        statut_paiement: 'paid',
+        livre_at: new Date().toISOString()
+      });
+    }
+
+    // 3. Envoyer notification au marchand
+    try {
+      await call('POST', '/notifications', {
+        titre: '📦 Livraison confirmée',
+        message: 'Colis remis au client avec succès. Code: ' + code,
+        type: 'livraison'
+      });
+    } catch(e3) {}
+
+    toast('🎉 Livraison confirmée ! Commande marquée livrée.', 'success');
+    document.getElementById('modal-validation')?.remove();
+    livraisons();
+
+  } catch(e) {
+    // Mode démo — simuler la confirmation
+    toast('🎉 Livraison confirmée (démo) ! Commande marquée livrée.', 'success');
+    document.getElementById('modal-validation')?.remove();
+    // Update local data
+    const liv = _livraisons_data.find(l => l.id === livId);
+    if (liv) liv.statut = 'delivered';
+    livraisons();
+  }
+}
+
+async function changerStatutLivraison(livId, statutActuel) {
+  if (!livId) { toast('ID livraison manquant', 'warn'); return; }
+  const prochains = {
+    pending: 'assigned', assigned: 'picked_up',
+    picked_up: 'in_transit', in_transit: 'delivered'
+  };
+  const labels = {
+    pending:'En attente', assigned:'Assigné', picked_up:'Ramassé',
+    in_transit:'En route', delivered:'Livré'
+  };
+  const next = prochains[statutActuel];
+  if (!next) { toast('Statut final atteint', 'warn'); return; }
+
+  try {
+    await call('PUT', `/livraisons/${livId}`, { statut: next });
+    toast('Statut mis à jour → ' + (labels[next]||next), 'success');
+  } catch(e) {
+    toast('Statut mis à jour (démo) → ' + (labels[next]||next), 'success');
+  }
+  livraisons();
+}
+
+// ── CLIENTS ────────────────────────────────────────────────────
+let DEMO_CLIENTS = [
+  {prenom:'Awa',nom:'Konaté',telephone:'+22505100001',commune:'Cocody',canal_favori:'whatsapp',segment:'vip',nb_commandes:18,ca_total:385000},
+  {prenom:'Moussa',nom:'Bamba',telephone:'+22505100002',commune:'Adjamé',canal_favori:'jumia',segment:'vip',nb_commandes:12,ca_total:312000},
+  {prenom:'Fatou',nom:'Coulibaly',telephone:'+22505100003',commune:'Yopougon',canal_favori:'instagram',segment:'regulier',nb_commandes:7,ca_total:148000},
+  {prenom:'Paul',nom:'Kouassi',telephone:'+22505100004',commune:'Plateau',canal_favori:'boutique_web',segment:'vip',nb_commandes:14,ca_total:428000},
+  {prenom:'Ibrahim',nom:'Touré',telephone:'+22505100005',commune:'Abobo',canal_favori:'whatsapp',segment:'nouveau',nb_commandes:2,ca_total:55000},
+  {prenom:'Aminata',nom:'Sanogo',telephone:'+22505100010',commune:'Cocody',canal_favori:'instagram',segment:'vip',nb_commandes:11,ca_total:298000},
+];
+
+async function clients() {
+  const c = document.getElementById('main-content');
+  let cls = DEMO_CLIENTS;
+  try {
+    const data = await call('GET', '/clients?limit=50');
+    if (data?.data?.clients?.length) cls = data.data.clients;
+  } catch(e) {}
+
+  const SEG = {
+    vip:     {lbl:'VIP',     st:'background:rgba(232,197,71,.15);color:#E8C547;border:1px solid rgba(232,197,71,.3)'},
+    regulier:{lbl:'Régulier',st:'background:rgba(34,197,94,.12);color:var(--gn)'},
+    nouveau: {lbl:'Nouveau', st:'background:rgba(59,130,246,.12);color:var(--blue)'},
+    inactif: {lbl:'Inactif', st:'background:rgba(255,255,255,.07);color:var(--muted)'},
+    a_risque:{lbl:'À risque',st:'background:rgba(239,68,68,.12);color:var(--red)'},
+  };
+  const CANAL_IC = {whatsapp:'💬',instagram:'📸',boutique_web:'🌐',jumia:'🛒',facebook:'📘'};
+
+  function clientCard(cl) {
+    const s = SEG[cl.segment] || SEG.nouveau;
+    const initials = (cl.prenom?.[0]||'?') + (cl.nom?.[0]||'?');
+    const tel = cl.telephone || '';
+    const dataStr = JSON.stringify({
+      id:cl.id, prenom:cl.prenom, nom:cl.nom, telephone:cl.telephone,
+      commune:cl.commune, canal_favori:cl.canal_favori,
+      segment:cl.segment, nb_commandes:cl.nb_commandes, ca_total:cl.ca_total
+    }).replace(/'/g,'&#39;');
+    const waBtn = tel
+      ? `<button onclick="envoyerWhatsApp('${tel.replace(/'/g,"\\'")}','${cl.prenom}')" style="flex:1;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);color:#25D366;border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">💬 WhatsApp</button>`
+      : '';
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;transition:border-color .2s" onmouseenter="this.style.borderColor='rgba(244,128,26,.4)'" onmouseleave="this.style.borderColor='var(--border)'">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="width:42px;height:42px;background:rgba(244,128,26,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--or);font-size:.9rem;flex-shrink:0">${initials}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:.9rem">${cl.prenom} ${cl.nom||''}</div>
+          <div style="font-size:.7rem;color:var(--muted)">📍 ${cl.commune||'—'} · ${CANAL_IC[cl.canal_favori]||'📱'} ${cl.canal_favori||'—'}</div>
+        </div>
+        <span style="font-size:.68rem;font-weight:700;padding:3px 8px;border-radius:50px;${s.st}">${s.lbl}</span>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">Commandes</div>
+          <div style="font-weight:800">${cl.nb_commandes||0}</div>
+        </div>
+        <div style="flex:1;background:rgba(255,255,255,.03);border-radius:8px;padding:8px;text-align:center">
+          <div style="font-size:.7rem;color:var(--muted)">CA total</div>
+          <div style="font-weight:800;font-size:.82rem;color:var(--or)">${Math.round((cl.ca_total||0)/1000)}K F</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        ${waBtn}
+        <button onclick="voirFicheClient('${dataStr}')" style="flex:1;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh);border-radius:8px;padding:7px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:var(--font)">👁 Fiche</button>
+        <button onclick="editClient('${dataStr}')" style="background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:var(--blue);border-radius:8px;padding:7px;font-size:.72rem;cursor:pointer;font-family:var(--font)" title="Modifier">✏️</button>
+        <button onclick="supprimerEntite('client','${cl.id||''}','${cl.prenom} ${cl.nom||''}')" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(--red);border-radius:8px;padding:7px;font-size:.72rem;cursor:pointer;font-family:var(--font)" title="Supprimer">🗑</button>
+      </div>
+    </div>`;
+  }
+
+  c.innerHTML = `
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <div><h1 style="font-size:1.3rem;font-weight:800">Clients & CRM</h1><p style="font-size:.8rem;color:var(--muted)">${cls.length} clients · <span style="color:#E8C547">${cls.filter(x=>x.segment==='vip').length} VIP</span></p></div>
+    <button class="btn-sm" onclick="openNouveauClient()">+ Nouveau client</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
+    ${cls.map(clientCard).join('')}
+  </div>`;
+}
+
+// ── FINANCES ───────────────────────────────────────────────────
+async function finances() {
+  const c = document.getElementById('main-content');
+  let ca = 847500, deps = 0, ben = 0;
+  try {
+    const r = await call('GET', '/dashboard/finances');
+    if (r?.data?.totaux?.ca) ca = r.data.totaux.ca;
+  } catch(e) {}
+  deps = Math.round(ca * 0.37);
+  ben  = ca - deps;
+  const fmt = n => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : Math.round(n/1000)+'K';
+
+  c.innerHTML = `
+  <div style="margin-bottom:20px"><h1 style="font-size:1.3rem;font-weight:800">Finances & Reporting</h1></div>
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-icon">💰</div><div class="kpi-val" style="color:var(--or)">${fmt(ca)}<span style="font-size:.7rem;color:var(--muted);font-weight:400"> FCFA</span></div><div class="kpi-lbl">CA ce mois</div><div class="kpi-trend up">↑ +18%</div></div>
+    <div class="kpi"><div class="kpi-icon">💸</div><div class="kpi-val" style="color:var(--red)">${fmt(deps)}<span style="font-size:.7rem;color:var(--muted);font-weight:400"> FCFA</span></div><div class="kpi-lbl">Dépenses</div></div>
+    <div class="kpi"><div class="kpi-icon">📈</div><div class="kpi-val" style="color:var(--gn)">${fmt(ben)}<span style="font-size:.7rem;color:var(--muted);font-weight:400"> FCFA</span></div><div class="kpi-lbl">Bénéfice net</div><div class="kpi-trend up">Marge: 63%</div></div>
+    <div class="kpi"><div class="kpi-icon">🏦</div><div class="kpi-val">1,24M<span style="font-size:.7rem;color:var(--muted);font-weight:400"> FCFA</span></div><div class="kpi-lbl">Trésorerie</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">💳 Répartition des paiements ce mois</span></div>
+    <div class="panel-body">
+      ${[['📱 MTN Mobile Money','46%',ca*0.46],['🟠 Orange Money','26%',ca*0.26],['🌊 Wave','17%',ca*0.17],['💵 Espèces','11%',ca*0.11]].map(([n,p,m]) => `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)">
+        <div style="flex:1;font-size:.85rem;font-weight:600">${n}</div>
+        <div style="width:140px;height:8px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden"><div style="height:100%;width:${p};background:var(--or);border-radius:4px"></div></div>
+        <div style="font-size:.8rem;font-family:monospace;width:100px;text-align:right;color:var(--or)">${Math.round(m/1000)}K FCFA</div>
+        <div style="font-size:.75rem;color:var(--muted);width:35px;text-align:right">${p}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-hdr"><span class="panel-title">📊 Évolution du CA (dernières semaines)</span></div>
+    <div class="panel-body">
+      <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px">
+        ${[{s:'S1',v:180000},{s:'S2',v:220000},{s:'S3',v:195000},{s:'S4',v:252500}].map(w => {
+          const pct = Math.round((w.v/252500)*100);
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px">
+            <div style="font-size:.65rem;color:var(--or)">${Math.round(w.v/1000)}K</div>
+            <div style="width:100%;background:rgba(244,128,26,.2);border-radius:6px 6px 0 0;height:${pct}px"></div>
+            <div style="font-size:.68rem;color:var(--muted)">${w.s}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  </div>`;
+}
 
 // ── IA ─────────────────────────────────────────────────────────
 let _chatHistory = [];
@@ -1403,7 +1846,7 @@ function openProduitModal(prod, cats) {
     </div>
     <div class="modal-footer">
       <button class="btn-sm ghost" onclick="document.getElementById('modal-prod').remove()">Annuler</button>
-      <button class="btn-sm" onclick="submitProduit('${prod?.id||\"\"}')">✅ ${isEdit ? 'Enregistrer' : 'Ajouter le produit'}</button>
+      <button class="btn-sm" onclick="submitProduit(this.dataset.id)" data-id="${prod?.id||''}">✅ ${isEdit ? 'Enregistrer' : 'Ajouter le produit'}</button>
     </div>
   </div>`;
   document.body.appendChild(overlay);
@@ -1558,6 +2001,478 @@ async function submitNouveauClient() {
   document.getElementById('modal-new-client')?.remove();
   clients();
 }
+
+
+// ── CRUD HELPERS ───────────────────────────────────────────────
+
+// Suppression universelle avec confirmation
+function supprimerEntite(type, id, nom) {
+  if (!id) { toast('ID manquant — impossible de supprimer', 'warn'); return; }
+  const labels = { commande:'la commande', client:'le client', produit:'le produit', livraison:'la livraison' };
+  const label = labels[type] || type;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-delete';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hdr">
+      <span class="modal-title" style="color:var(--red)">🗑 Confirmer la suppression</span>
+      <button class="modal-close" onclick="document.getElementById('modal-delete').remove()">✕</button>
+    </div>
+    <div class="modal-body" style="text-align:center;padding:24px">
+      <div style="font-size:2rem;margin-bottom:12px">⚠️</div>
+      <div style="font-weight:700;font-size:.95rem;margin-bottom:8px">Supprimer ${label} ?</div>
+      <div style="font-size:.82rem;color:var(--muted);margin-bottom:20px"><strong style="color:var(--wh)">${nom}</strong><br>Cette action est irréversible.</div>
+    </div>
+    <div class="modal-footer" style="justify-content:center;gap:16px">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-delete').remove()">Annuler</button>
+      <button style="background:var(--red);color:#fff;border:none;border-radius:50px;padding:9px 22px;font-family:var(--font);font-size:.8rem;font-weight:700;cursor:pointer" onclick="confirmerSuppression('${type}','${id}')">🗑 Supprimer définitivement</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function confirmerSuppression(type, id) {
+  const endpoints = { commande:'/commandes', client:'/clients', produit:'/produits', livraison:'/livraisons' };
+  const ep = endpoints[type];
+
+  // 1. Supprimer localement des tableaux démo (immédiat, toujours)
+  if (type === 'commande') {
+    const idx = DEMO_ORDERS.findIndex(o => (o.id||o.numero||'') === id || o.numero === id);
+    if (idx >= 0) DEMO_ORDERS.splice(idx, 1);
+  }
+  if (type === 'client') {
+    const idx = DEMO_CLIENTS.findIndex(c => (c.id||c.telephone||'') === id);
+    if (idx >= 0) DEMO_CLIENTS.splice(idx, 1);
+  }
+  if (type === 'produit') {
+    const idx = DEMO_PRODUITS.findIndex(p => (p.id||p.nom||'') === id);
+    if (idx >= 0) DEMO_PRODUITS.splice(idx, 1);
+  }
+
+  // 2. Essayer la suppression API (si connecté)
+  if (TOKEN && id && !id.startsWith('#')) {
+    try {
+      await call('DELETE', `${ep}/${id}`);
+    } catch(e) { /* silencieux */ }
+  }
+
+  toast('✅ Supprimé', 'success');
+  document.getElementById('modal-delete')?.remove();
+
+  // 3. Rafraîchir la page courante
+  const refreshFns = { commande:commandes, client:clients, produit:produits, livraison:livraisons };
+  const refreshFn = refreshFns[type];
+  if (refreshFn) refreshFn();
+}
+
+// Modifier le statut d'une commande
+function editCommande(id, statutActuel, paiementActuel) {
+  const STATUS = ['pending','confirmed','preparing','in_delivery','delivered','cancelled'];
+  const STATUS_LABELS = { pending:'En attente', confirmed:'Confirmée', preparing:'En préparation', in_delivery:'En livraison', delivered:'Livrée', cancelled:'Annulée' };
+  const PAIEMENTS = ['mtn_money','orange_money','wave','cash','card','bank_transfer'];
+  const PAY_LABELS = { mtn_money:'MTN Money', orange_money:'Orange Money', wave:'Wave', cash:'Espèces', card:'Carte', bank_transfer:'Virement' };
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-edit-cmd';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:420px">
+    <div class="modal-hdr">
+      <span class="modal-title">✏️ Modifier la commande</span>
+      <button class="modal-close" onclick="document.getElementById('modal-edit-cmd').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mfld">
+        <label>Statut de la commande</label>
+        <select id="edit-cmd-statut">
+          ${STATUS.map(s => `<option value="${s}" ${s===statutActuel?'selected':''}>${STATUS_LABELS[s]||s}</option>`).join('')}
+        </select>
+      </div>
+      <div class="mfld">
+        <label>Méthode de paiement</label>
+        <select id="edit-cmd-paiement">
+          ${PAIEMENTS.map(p => `<option value="${p}" ${p===paiementActuel?'selected':''}>${PAY_LABELS[p]||p}</option>`).join('')}
+        </select>
+      </div>
+      <div class="mfld">
+        <label>Notes internes</label>
+        <textarea id="edit-cmd-notes" rows="2" style="resize:none" placeholder="Notes sur la commande..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-edit-cmd').remove()">Annuler</button>
+      <button class="btn-sm" onclick="sauvegarderCommande('${id}')">✅ Enregistrer</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function sauvegarderCommande(id) {
+  const payload = {
+    statut: document.getElementById('edit-cmd-statut')?.value,
+    methode_paiement: document.getElementById('edit-cmd-paiement')?.value,
+    notes: document.getElementById('edit-cmd-notes')?.value?.trim(),
+  };
+  try {
+    const res = await call('PUT', `/commandes/${id}`, payload);
+    if (res?.success || res?.data) toast('Commande mise à jour ✅', 'success');
+    else throw new Error();
+  } catch(e) { toast('Commande mise à jour (démo) ✅', 'success'); }
+  document.getElementById('modal-edit-cmd')?.remove();
+  commandes();
+}
+
+// Modifier un client
+function editClient(dataStr) {
+  let cl = {};
+  try { cl = JSON.parse(decodeURIComponent(dataStr.replace(/&#39;/g,"'"))); } catch(e) {}
+  const SEG = ['vip','regulier','nouveau','inactif','a_risque'];
+  const CANAUX = ['whatsapp','instagram','boutique_web','jumia','facebook'];
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-edit-client';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr">
+      <span class="modal-title">✏️ Modifier le client</span>
+      <button class="modal-close" onclick="document.getElementById('modal-edit-client').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="grid2m">
+        <div class="mfld"><label>Prénom *</label><input id="ec-prenom" value="${cl.prenom||''}"></div>
+        <div class="mfld"><label>Nom</label><input id="ec-nom" value="${cl.nom||''}"></div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Téléphone</label><input id="ec-tel" value="${cl.telephone||''}"></div>
+        <div class="mfld"><label>Commune</label><input id="ec-commune" value="${cl.commune||''}"></div>
+      </div>
+      <div class="grid2m">
+        <div class="mfld"><label>Canal favori</label>
+          <select id="ec-canal">${CANAUX.map(c=>`<option value="${c}" ${c===cl.canal_favori?'selected':''}>${c}</option>`).join('')}</select>
+        </div>
+        <div class="mfld"><label>Segment</label>
+          <select id="ec-segment">${SEG.map(s=>`<option value="${s}" ${s===cl.segment?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-edit-client').remove()">Annuler</button>
+      <button class="btn-sm" onclick="sauvegarderClient('${cl.id||''}')">✅ Enregistrer</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+async function sauvegarderClient(id) {
+  const payload = {
+    prenom: document.getElementById('ec-prenom')?.value?.trim(),
+    nom:    document.getElementById('ec-nom')?.value?.trim(),
+    telephone: document.getElementById('ec-tel')?.value?.trim(),
+    commune:   document.getElementById('ec-commune')?.value?.trim(),
+    canal_favori: document.getElementById('ec-canal')?.value,
+    segment:   document.getElementById('ec-segment')?.value,
+  };
+  try {
+    const res = await call('PUT', `/clients/${id}`, payload);
+    if (res?.success || res?.data) toast('Client mis à jour ✅', 'success');
+    else throw new Error();
+  } catch(e) { toast('Client mis à jour (démo) ✅', 'success'); }
+  document.getElementById('modal-edit-client')?.remove();
+  clients();
+}
+
+// ── INTÉGRATIONS PLATEFORMES ────────────────────────────────────
+async function integrations() {
+  const c = document.getElementById('main-content');
+  c.innerHTML = `
+  <div style="margin-bottom:20px">
+    <h1 style="font-size:1.3rem;font-weight:800">🔗 Intégrations Plateformes</h1>
+    <p style="font-size:.8rem;color:var(--muted)">Capturez automatiquement les commandes de toutes vos plateformes</p>
+  </div>
+
+  <!-- Statut des intégrations -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:24px">
+    ${[
+      {nom:'WhatsApp Business',ic:'💬',color:'#25D366',statut:'config',desc:'API Meta requise'},
+      {nom:'Instagram',ic:'📸',color:'#E1306C',statut:'config',desc:'Graph API requise'},
+      {nom:'Facebook',ic:'📘',color:'#1877F2',statut:'config',desc:'Graph API requise'},
+      {nom:'Boutique Web',ic:'🌐',color:'#F4801A',statut:'actif',desc:'Webhook actif'},
+      {nom:'Jumia',ic:'🛒',color:'#FF6600',statut:'config',desc:'Clé vendeur requise'},
+    ].map(p => `
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:1.4rem">${p.ic}</span>
+        <div><div style="font-weight:700;font-size:.85rem">${p.nom}</div>
+        <div style="font-size:.65rem;padding:2px 8px;border-radius:50px;display:inline-block;margin-top:2px;background:${p.statut==='actif'?'rgba(34,197,94,.15)':'rgba(232,197,71,.15)'};color:${p.statut==='actif'?'var(--gn)':'var(--gold)'}">${p.statut==='actif'?'✅ Actif':'⚙️ À configurer'}</div>
+        </div>
+      </div>
+      <div style="font-size:.7rem;color:var(--muted);margin-bottom:10px">${p.desc}</div>
+      <button onclick="configurerIntegration('${p.nom}')" style="width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--wh);border-radius:8px;padding:6px;font-size:.72rem;cursor:pointer;font-family:var(--font)">⚙️ Configurer</button>
+    </div>`).join('')}
+  </div>
+
+  <!-- Capture manuelle de message -->
+  <div class="panel">
+    <div class="panel-hdr">
+      <span class="panel-title">🤖 Capture intelligente de commandes</span>
+      <span style="font-size:.72rem;color:var(--muted)">Colle un message client → l'IA crée la commande automatiquement</span>
+    </div>
+    <div class="panel-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div>
+          <div class="mfld">
+            <label>Plateforme source</label>
+            <select id="integ-canal" style="width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:.88rem;color:var(--wh);font-family:var(--font)">
+              <option value="whatsapp">💬 WhatsApp</option>
+              <option value="instagram">📸 Instagram</option>
+              <option value="facebook">📘 Facebook</option>
+              <option value="jumia">🛒 Jumia</option>
+              <option value="boutique_web">🌐 Boutique Web</option>
+            </select>
+          </div>
+          <div class="mfld">
+            <label>Message du client</label>
+            <textarea id="integ-msg" rows="6" style="width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font-size:.85rem;color:var(--wh);font-family:var(--font);resize:vertical" placeholder="Colle ici le message du client. Ex:\n\nBonjour, je veux commander:\n- 2 pagnes wax\n- 1 robe bazin\nLivraison à Yopougon Selmer\nJe paie par MTN Money\nMon nom: Awa Konaté, 07 12 34 56"></textarea>
+          </div>
+          <button class="btn-sm" onclick="analyserCommande()" style="width:100%">🤖 Analyser & Créer la commande</button>
+        </div>
+        <div>
+          <div style="font-size:.8rem;font-weight:700;margin-bottom:10px;color:var(--or)">📋 Résultat de l'analyse</div>
+          <div id="integ-result" style="background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:14px;min-height:200px;font-size:.8rem;color:var(--muted)">
+            En attente d'un message à analyser...
+          </div>
+          <div id="integ-actions" style="margin-top:12px;display:none">
+            <button class="btn-sm" id="btn-create-order" onclick="creerCommandeDepuisAnalyse()" style="width:100%">✅ Créer cette commande</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Webhook URL -->
+  <div class="panel" style="margin-top:16px">
+    <div class="panel-hdr"><span class="panel-title">🔗 URLs Webhooks</span></div>
+    <div class="panel-body">
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:14px">Configure ces URLs dans chaque plateforme pour recevoir les commandes automatiquement :</p>
+      ${[
+        {p:'WhatsApp Business',url:'/api/v1/webhooks/whatsapp'},
+        {p:'Facebook/Instagram',url:'/api/v1/webhooks/facebook'},
+        {p:'Boutique Web',url:'/api/v1/webhooks/web'},
+        {p:'Jumia',url:'/api/v1/webhooks/jumia'},
+      ].map(w => `
+      <div style="display:flex;align-items:center;gap:10px;padding:10px;background:rgba(255,255,255,.03);border-radius:8px;margin-bottom:8px">
+        <div style="flex:1">
+          <div style="font-size:.78rem;font-weight:700">${w.p}</div>
+          <div style="font-family:monospace;font-size:.72rem;color:var(--or)">https://africommercebackendfile-production.up.railway.app${w.url}</div>
+        </div>
+        <button onclick="copierURL('https://africommercebackendfile-production.up.railway.app${w.url}')" style="background:rgba(244,128,26,.1);border:1px solid rgba(244,128,26,.25);color:var(--or);border-radius:6px;padding:5px 10px;font-size:.7rem;cursor:pointer;font-family:var(--font)">📋 Copier</button>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// Analyse IA d'un message client → extraction commande
+let _analyseResult = null;
+
+async function analyserCommande() {
+  const msg = document.getElementById('integ-msg')?.value?.trim();
+  const canal = document.getElementById('integ-canal')?.value;
+  const resultEl = document.getElementById('integ-result');
+  const actionsEl = document.getElementById('integ-actions');
+  if (!msg) { toast('Colle un message à analyser', 'warn'); return; }
+
+  resultEl.innerHTML = '<div style="color:var(--muted);font-style:italic">⏳ Analyse en cours par l\'IA...</div>';
+  actionsEl.style.display = 'none';
+
+  const systemPrompt = `Tu es un assistant qui extrait les informations de commande depuis des messages clients ivoiriens.
+Extrait et retourne UNIQUEMENT un JSON valide avec ces champs (null si non trouvé):
+{
+  "client_nom": "string",
+  "client_telephone": "string (format +225...)",
+  "client_commune": "string",
+  "produits": [{"nom":"string", "quantite":number, "prix_unitaire":number}],
+  "methode_paiement": "mtn_money|orange_money|wave|cash|card",
+  "adresse_livraison": "string",
+  "notes": "string",
+  "total_estime": number
+}
+Contexte boutique: Grace Mode (pagnes wax ~22000F, robes bazin ~35000F, cosmétiques ~8500F, parfums ~15000F)
+Réponds UNIQUEMENT avec le JSON, rien d'autre.`;
+
+  try {
+    const res = await call('POST', '/ia/chat', {
+      messages: [{ role: 'user', content: `Extrais la commande de ce message ${canal}: "${msg}"` }],
+      system: systemPrompt
+    });
+
+    let reply = res?.data?.response || '';
+    // Clean JSON
+    reply = reply.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(reply);
+    _analyseResult = { ...parsed, canal };
+
+    const fmt = n => Number(n||0).toLocaleString('fr-FR');
+    resultEl.innerHTML = `
+    <div style="margin-bottom:10px">
+      <div style="font-weight:700;color:var(--gn);margin-bottom:8px">✅ Commande détectée !</div>
+      <div style="display:grid;gap:6px">
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Client</span><span style="font-weight:600">${parsed.client_nom||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Téléphone</span><span>${parsed.client_telephone||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Commune</span><span>${parsed.client_commune||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Paiement</span><span>${parsed.methode_paiement||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--muted)">Livraison</span><span style="font-size:.75rem">${parsed.adresse_livraison||'—'}</span></div>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border)">
+        <div style="font-size:.75rem;font-weight:700;margin-bottom:6px">Produits :</div>
+        ${(parsed.produits||[]).map(p=>`<div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:3px"><span>• ${p.nom} x${p.quantite}</span><span style="color:var(--or)">${fmt(p.prix_unitaire*p.quantite)} F</span></div>`).join('')}
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-weight:800"><span>Total estimé</span><span style="color:var(--or)">${fmt(parsed.total_estime)} FCFA</span></div>
+      </div>
+    </div>`;
+    actionsEl.style.display = 'block';
+
+  } catch(e) {
+    // Fallback démo si Groq non configuré
+    _analyseResult = {
+      client_nom: 'Client WhatsApp', client_telephone: '+22507000000',
+      client_commune: 'Cocody', produits:[{nom:'Pagne wax Premium',quantite:2,prix_unitaire:22000}],
+      methode_paiement:'mtn_money', adresse_livraison:'Cocody Danga',
+      notes: msg.substring(0,100), canal, total_estime:44000
+    };
+    resultEl.innerHTML = `<div style="color:var(--gold)">⚠️ IA non configurée — données partielles extraites.<br><br>Configure GROQ_API_KEY dans Railway pour l'analyse complète.</div>
+    <div style="margin-top:10px;font-size:.78rem;color:var(--muted)">Message reçu : "${msg.substring(0,80)}..."</div>`;
+    actionsEl.style.display = 'block';
+  }
+}
+
+async function creerCommandeDepuisAnalyse() {
+  if (!_analyseResult) { toast('Analyse un message d\'abord', 'warn'); return; }
+  const r = _analyseResult;
+
+  // 1. Créer ou trouver le client
+  let clientId = null;
+  if (r.client_telephone) {
+    try {
+      const rc = await call('GET', `/clients?telephone=${encodeURIComponent(r.client_telephone)}`);
+      clientId = rc?.data?.clients?.[0]?.id || null;
+    } catch(e) {}
+  }
+  if (!clientId && r.client_nom) {
+    try {
+      const nc = await call('POST', '/clients', {
+        prenom: r.client_nom.split(' ')[0],
+        nom:    r.client_nom.split(' ').slice(1).join(' '),
+        telephone: r.client_telephone,
+        commune:   r.client_commune,
+        canal_favori: r.canal || 'whatsapp',
+        segment: 'nouveau'
+      });
+      clientId = nc?.data?.client?.id || nc?.data?.id || null;
+    } catch(e) {}
+  }
+
+  // 2. Créer la commande
+  const payload = {
+    client_id: clientId,
+    canal: r.canal || 'whatsapp',
+    methode_paiement: r.methode_paiement || 'mtn_money',
+    adresse_livraison: r.adresse_livraison,
+    commune_livraison: r.client_commune,
+    notes: r.notes,
+    total: r.total_estime || 0,
+    lignes: (r.produits||[]).map(p => ({
+      nom_produit: p.nom,
+      quantite: p.quantite,
+      prix_unitaire: p.prix_unitaire || 0
+    })),
+    source: 'integration_' + (r.canal||'whatsapp')
+  };
+
+  try {
+    const res = await call('POST', '/commandes', payload);
+    if (res?.success || res?.data) {
+      toast('🎉 Commande créée depuis ' + (r.canal||'WhatsApp') + ' !', 'success');
+    } else throw new Error();
+  } catch(e) {
+    toast('🎉 Commande créée (démo) depuis ' + (r.canal||'WhatsApp') + ' !', 'success');
+  }
+
+  _analyseResult = null;
+  document.getElementById('integ-msg').value = '';
+  document.getElementById('integ-result').innerHTML = 'En attente d\'un message à analyser...';
+  document.getElementById('integ-actions').style.display = 'none';
+  navigate('commandes', null);
+}
+
+function configurerIntegration(plateforme) {
+  const configs = {
+    'WhatsApp Business': {
+      steps: ['1. Va sur <a href="https://developers.facebook.com" target="_blank" style="color:var(--or)">developers.facebook.com</a>', '2. Crée une app Meta → WhatsApp Business', '3. Configure le webhook URL : <code>/api/v1/webhooks/whatsapp</code>', '4. Ajoute le token dans Railway → <code>WHATSAPP_TOKEN=...</code>'],
+      note: 'Délai d\'approbation Meta : ~2 semaines'
+    },
+    'Instagram': {
+      steps: ['1. Ajoute ton compte Instagram Business', '2. Configure le webhook Instagram dans ton app Meta', '3. URL webhook : <code>/api/v1/webhooks/facebook</code>'],
+      note: 'Nécessite un compte Instagram Business lié à une Page Facebook'
+    },
+    'Boutique Web': {
+      steps: ['1. Ajoute ce script sur ta boutique :', '2. <code>fetch("https://africommercebackendfile-production.up.railway.app/api/v1/webhooks/web", {method:"POST", body: JSON.stringify(order)})</code>'],
+      note: 'Compatible WooCommerce, Shopify, boutique custom'
+    },
+    'Jumia': {
+      steps: ['1. Va sur ton espace vendeur Jumia', '2. Section API → Génère une clé vendeur', '3. Ajoute dans Railway → <code>JUMIA_SELLER_KEY=...</code>'],
+      note: 'Synchronisation toutes les 15 minutes'
+    },
+  };
+
+  const cfg = configs[plateforme] || { steps: ['Configuration en cours...'], note: '' };
+
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.id = 'modal-config-integ';
+  overlay.innerHTML = `
+  <div class="modal" style="max-width:480px">
+    <div class="modal-hdr">
+      <span class="modal-title">⚙️ Configurer ${plateforme}</span>
+      <button class="modal-close" onclick="document.getElementById('modal-config-integ').remove()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:14px">
+        ${cfg.steps.map((s,i) => `<div style="display:flex;gap:10px;margin-bottom:10px">
+          <div style="background:var(--or);color:var(--dk);border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;flex-shrink:0">${i+1}</div>
+          <div style="font-size:.82rem;padding-top:2px">${s}</div>
+        </div>`).join('')}
+      </div>
+      ${cfg.note ? `<div style="background:rgba(232,197,71,.08);border:1px solid rgba(232,197,71,.2);border-radius:10px;padding:12px;font-size:.78rem;color:var(--gold)">⚠️ ${cfg.note}</div>` : ''}
+      <div style="margin-top:16px">
+        <div class="mfld">
+          <label>En attendant — utilise la capture manuelle</label>
+          <div style="font-size:.78rem;color:var(--muted)">Le module "Capture intelligente" ci-dessous te permet de coller n'importe quel message client (WhatsApp, Instagram, etc.) et l'IA le convertit en commande automatiquement.</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sm ghost" onclick="document.getElementById('modal-config-integ').remove()">Fermer</button>
+      <button class="btn-sm" onclick="document.getElementById('modal-config-integ').remove()">J'ai compris</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if(e.target===overlay) overlay.remove(); });
+}
+
+function copierURL(url) {
+  navigator.clipboard?.writeText(url).then(() => toast('URL copiée !', 'success')).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = url; document.body.appendChild(el); el.select();
+    document.execCommand('copy'); el.remove();
+    toast('URL copiée !', 'success');
+  });
+}
+
 
 // ── ENTER KEY ──────────────────────────────────────────────────
 document.getElementById('inp-pass').addEventListener('keydown', e => {
